@@ -72,23 +72,30 @@ export function cgFetch<S extends z.ZodTypeAny>(path: string, endpoint: string, 
 // Jupiter keyless limit is 0.5 requests/s (1/s with the free key); one shared pacer per process.
 export const JUP_BASE = 'https://api.jup.ag/swap/v2';
 let jupLast = 0;
-const jupGap = () => (process.env.JUP_API_KEY ? 1100 : 2200);
+const jupKey = () => (typeof process !== 'undefined' ? process.env?.JUP_API_KEY : undefined);
+const jupGap = () => (jupKey() ? 1100 : 2200);
+/** Waits for this process's next Jupiter slot. A host with many processes (the Worker) replaces it with a shared queue. */
+let jupGate: () => Promise<void> = async () => {
+  const wait = jupLast + jupGap() - Date.now();
+  if (wait > 0) await realSleep(wait);
+  jupLast = Date.now();
+};
+export function setJupGate(g: () => Promise<void>): void { jupGate = g; }
 
 export function jupFetch<S extends z.ZodTypeAny>(path: '/order' | '/build', params: Record<string, string>, schema: S, opts: FetchOpts = {}) {
   const request = `${path}?${new URLSearchParams(params)}`;
   return enveloped('jupiter', `GET /swap/v2${path}`, request, schema, async () => {
-    const wait = jupLast + jupGap() - Date.now();
-    if (wait > 0) await realSleep(wait);
-    jupLast = Date.now();
+    await jupGate();
     const fetched_at = new Date().toISOString();
     const headers: Record<string, string> = { accept: 'application/json' };
-    if (process.env.JUP_API_KEY) headers['x-api-key'] = process.env.JUP_API_KEY;
+    const k = jupKey();
+    if (k) headers['x-api-key'] = k;
     const res = await fetch(JUP_BASE + request, { headers, signal: AbortSignal.timeout(TIMEOUT_MS) });
     return { status: res.status, text: await res.text(), retryAfter: res.headers.get('retry-after'), fetched_at };
   }, { tag: 'jup', ...opts });
 }
 
-export const RPC_URL = () => process.env.SOLANA_RPC_URL || 'https://api.mainnet-beta.solana.com';
+export const RPC_URL = () => (typeof process !== 'undefined' ? process.env?.SOLANA_RPC_URL : undefined) || 'https://api.mainnet-beta.solana.com';
 
 export function rpcFetch<S extends z.ZodTypeAny>(method: string, params: unknown[], schema: S, opts: FetchOpts = {}) {
   const body = JSON.stringify({ jsonrpc: '2.0', id: 1, method, params });

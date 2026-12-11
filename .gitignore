@@ -16,3 +16,12 @@ recorder/state/
 state/
 runs/
 replay-raw/
+
+# built page and generated data (npm run build:web)
+web/dist/
+web/public/data/
+worker/node_modules/
+worker/.wrangler/
+worker/dist/
+.wrangler/
+worker/worker-configuration.d.ts

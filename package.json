@@ -11,16 +11,21 @@
     "record": "bin/with-cg-key.sh node recorder/record.ts",
     "check-key": "scripts/check-no-key.sh",
     "test": "vitest run",
-    "typecheck": "tsc -p .",
+    "typecheck": "tsc -p . && tsc -p web",
     "check-plan": "node src/cli.ts check-plan",
     "make-plan": "bin/cg-env.sh node src/cli.ts make-plan",
     "dry-run": "bin/cg-env.sh node src/cli.ts dry-run",
     "agent:dry-run": "bin/cg-env.sh node src/cli.ts run",
-    "replay": "node src/cli.ts replay",
+    "replay": "node src/cli.ts replay && npm run -s build:web && node src/web/server.ts",
     "summary": "node src/cli.ts summary",
     "backfill": "bin/cg-env.sh node src/replay/backfill.ts",
     "fixture:build": "node src/replay/build-fixture.ts",
-    "thresholds": "node src/replay/thresholds.ts"
+    "thresholds": "node src/replay/thresholds.ts",
+    "replay:cli": "node src/cli.ts replay",
+    "build:web": "node src/web/replay-data.ts web/public/data/replay.json && vite build web --logLevel warn",
+    "dev": "npm run -s build:web && bin/cg-env.sh node src/web/server.ts",
+    "serve": "bin/cg-env.sh node src/web/server.ts",
+    "deploy": "npm run -s build:web && scripts/check-no-key.sh && cd worker && npx wrangler deploy"
   },
   "dependencies": {
     "zod": "^3.25.76"
@@ -28,6 +33,7 @@
   "devDependencies": {
     "@types/node": "^22.20.8",
     "typescript": "^5.9.3",
-    "vitest": "^3.2.7"
+    "vitest": "^3.2.7",
+    "vite": "^7.3.8"
   }
 }

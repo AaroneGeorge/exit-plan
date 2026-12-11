@@ -1,0 +1,14 @@
+{
+  "name": "exit-plan-worker",
+  "private": true,
+  "type": "module",
+  "description": "Cloudflare deploy for the Exit Plan page: static assets plus the API Worker. Kept apart so the main npm ci stays small.",
+  "scripts": {
+    "types": "wrangler types",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "4.173.1",
+    "@cloudflare/workers-types": "5.20261209.1"
+  }
+}

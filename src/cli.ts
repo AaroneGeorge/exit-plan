@@ -17,6 +17,7 @@ import { fileCounter } from './lib/budget.ts';
 import { sha256Hex } from './lib/hash.ts';
 import { runReplay } from './replay/run.ts';
 import { receiptText } from './engine/receipt-text.ts';
+import { publisher } from './web/publish.ts';
 
 if (existsSync('.env')) process.loadEnvFile('.env');
 if (!process.env.CG_KEY && process.env.CG_API_KEY) process.env.CG_KEY = process.env.CG_API_KEY;
@@ -75,6 +76,8 @@ async function dryRun(loop: boolean) {
   const source = new LiveSource('dry-run', fileCounter());
   const engine = new Engine({ plan, plan_sha256: sha256, plan_tag: tag, source, executor: dryRunExecutor(), run,
     tolerancePct: toleranceFor(loadThresholds()), print: l => console.log(l) });
+  const publish = publisher(plan, sha256, run);
+  if (publish) console.log(`publishing each tick to ${new URL(process.env.EXITPLAN_PUBLISH_URL!).origin}`);
   const ticks = loop ? Number.POSITIVE_INFINITY : num('ticks', 1);
   const every = num('every', loop ? 30 : 60) * 1000;
   let stop = false;
@@ -82,6 +85,7 @@ async function dryRun(loop: boolean) {
   for (let i = 0; i < ticks && !stop; i++) {
     const t0 = Date.now();
     const tl = await engine.tick();
+    if (publish) await publish();
     if (!loop) for (const a of tl.actions) {
       const r = JSON.parse(readFileSync(`${run.dir}receipts/${a.receipt_hash}.json`, 'utf8'));
       for (const l of receiptText(r, a.receipt_hash)) console.log(l);

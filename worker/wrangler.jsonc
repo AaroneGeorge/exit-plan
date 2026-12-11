@@ -1,0 +1,30 @@
+{
+  // Exit Plan on Cloudflare: the built page as static assets, the API in this Worker, and one Durable Object for the
+  // per-IP limits, the hard daily CoinGecko cap and the shared Jupiter queue.
+  // Secrets (never in this file): CG_API_KEY (CoinGecko), EXITPLAN_PUSH_TOKEN (agent publishing). Set with
+  //   <secret source> | npx wrangler secret put CG_API_KEY
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "exit-plan",
+  "main": "index.ts",
+  "compatibility_date": "2026-12-11",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "directory": "../web/dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "durable_objects": { "bindings": [{ "name": "GATE", "class_name": "Gate" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Gate"] }],
+  // Refresh the two stored example wallets every 20 minutes (and prune old counters).
+  "triggers": { "crons": ["*/20 * * * *"] },
+  "secrets": { "required": ["CG_API_KEY", "EXITPLAN_PUSH_TOKEN"] },
+  "vars": { "AGENT_WALLET": "HX9msva8jJaJpgNy1iztP19GNZRB3agzTvevrDsRKrid" },
+  "observability": {
+    "enabled": true,
+    "logs": { "enabled": true, "head_sampling_rate": 1 },
+    "traces": { "enabled": true, "head_sampling_rate": 0.1 }
+  }
+}

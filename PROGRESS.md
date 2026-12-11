@@ -24,3 +24,23 @@
   demo lp_removed threshold 5% (THUS removals of 5.88%, 5.64%, 5.05% of reserve on 10-11 Dec; reserve approximated
   for events older than the recorder). Re-run on Sunday night and Monday before arming.
 - 2026-12-11 19:00: CoinGecko calls used by this work: 27 (backfill 11, dry-runs and pool lookups 16).
+- 2026-12-11 19:40: B1, B2, D1 done. Headline page (paste a wallet: paid / shown / real exit / gap, stop test, slice
+  ladder, LP status, sell link, "Check this bag" dry-run with Download plan.json), agent page (live tick summary when
+  the agent publishes, replay chart with the LP removal, rule fired +13 s, -20% stop never reached, first "not priced"
+  decision and its 11 repeats, timeline), receipt page (SHA-256 of canonical JSON recomputed in the browser). One API
+  (`src/web/api.ts`) for both hosts: `npm run dev` (Node) and the Cloudflare Worker (`worker/`).
+- 2026-12-11 19:40: live at https://exit-plan.exitplan.workers.dev (free plan). Key is a Worker secret. One Durable
+  Object holds the hard daily cap (3,000 CoinGecko calls, 2,400 for visitors; worst case reserved before a request and
+  refunded after), per-IP limits (hashed IP), the Jupiter queue (2.2 s spacing, refuse past 45 s) and the cache; cron
+  every 20 min refreshes the two example wallets. Measured on the live Worker: lookup 2.7 s, quote 0.9 s, bag details
+  8.8 s (slice quotes are paced), check 1.2-5.6 s; CPU 6-38 ms for a check, over the free plan's nominal 10 ms but all
+  completed. The 5th check in 10 min from one IP got 429 as designed.
+- 2026-12-11 19:40: findings: every keyless Solana RPC refuses Cloudflare (mainnet-beta 403, publicnode 429, drpc 400,
+  leorpc 429), so the page's dry-run reads the balance from CoinGecko wallet balances and labels it; the CLI keeps RPC.
+  Jupiter /order and /build work from a Worker. Jupiter's `swap?sell=<mint>&buy=<USDC>` link prefills the pair.
+- 2026-12-11 19:40: key check extended: also scans the built page, the Worker bundle and `.wrangler`, fails if the
+  page mentions the CoinGecko API host or key header, ignores `CG_KEY="$(...)"` lookups; runs as a test with a planted
+  fake key. 60 tests pass. Agent can publish ticks to the site (`EXITPLAN_PUBLISH_URL`, `EXITPLAN_PUSH_TOKEN`); the
+  site stores a receipt only under its own hash. Not started as a long-running job.
+- 2026-12-11 19:40: CoinGecko calls used by this work: about 45 today (site tests 17 on the Worker, local tests and two
+  published dry-run ticks the rest).

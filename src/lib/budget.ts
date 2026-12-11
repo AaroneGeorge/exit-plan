@@ -28,7 +28,7 @@ export function memoryCounter(budget = Number.POSITIVE_INFINITY): CallCounter {
 
 /** File-backed counter: state/cg-calls-YYYY-MM-DD.json, re-read on every take so separate processes add up. */
 export function fileCounter(path = new URL('../../state/', import.meta.url).pathname,
-  budget = Number(process.env.CG_DAILY_CALL_BUDGET ?? DEFAULT_DAILY_BUDGET)): CallCounter {
+  budget = Number(process.env.CG_DAILY_CALL_BUDGET || DEFAULT_DAILY_BUDGET)): CallCounter {
   const file = () => `${path.replace(/\/?$/, '/')}cg-calls-${new Date().toISOString().slice(0, 10)}.json`;
   const read = (): { total: number; by_tag: Record<string, number> } => {
     const f = file();

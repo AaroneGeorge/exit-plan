@@ -6,7 +6,7 @@ import { isSell, type Bag, type Plan, type Rule } from './plan.ts';
 import { exitGap, input, lpRemoved, sellPressure, type CountsPoll } from './triggers.ts';
 import { checkAges, checkAgreement, checkFetches, checkMint, priceAgreement, type Agreement } from './gate.ts';
 import { pctOf, sizeStep, toTokens, USDC_DECIMALS, type SliceQuote } from './sizing.ts';
-import { loadState, memoText, type LedgerState, type RuleState, type RunDir } from './ledger.ts';
+import { loadState, memoText, type LedgerState, type RuleState, type RunStore } from './store.ts';
 import { priceOf, type BalanceView, type DataSource, type EventsRes, type Meta, type PoolView } from './sources.ts';
 import type { WindowKey } from '../lib/schemas.ts';
 
@@ -26,10 +26,12 @@ export interface EngineOpts {
   plan_tag: string;
   source: DataSource;
   executor: Executor;
-  run: RunDir;
+  run: RunStore;
   tolerancePct: (pool: string) => number;
   banner?: string;
   print?: (line: string) => void;
+  /** Sees every rule's full result (evidence included) as it is evaluated; the page shows it as "what each rule sees now". */
+  onRule?: (r: TriggerResult) => void;
 }
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
@@ -133,6 +135,7 @@ export class Engine {
       let soldThisTick = false;
       for (const rule of c.bag.rules) {
         const res = this.evaluate(rule, c, decided);
+        this.o.onRule?.(res);
         const rl: TickRuleLine = { rule_id: rule.id, status: res.status, value: res.value, threshold: res.threshold, reason: res.reason };
         line.rules.push(rl);
         const s = this.rs(rule.id);

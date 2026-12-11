@@ -3,7 +3,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { DEFAULT_PRICE_TOLERANCE_PCT } from './gate.ts';
 
-export const THRESHOLDS_FILE = new URL('../../config/thresholds.json', import.meta.url).pathname;
+export const thresholdsFile = () => new URL('../../config/thresholds.json', import.meta.url).pathname;
 
 export interface Thresholds {
   computed_at: string;
@@ -11,7 +11,7 @@ export interface Thresholds {
   lp_removed_demo_pct?: { value: number | null; reason: string };
 }
 
-export function loadThresholds(file = THRESHOLDS_FILE): Thresholds | null {
+export function loadThresholds(file = thresholdsFile()): Thresholds | null {
   return existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : null;
 }
 

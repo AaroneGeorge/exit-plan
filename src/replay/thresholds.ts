@@ -6,7 +6,8 @@
 // 2. LP threshold for the demo plan: the highest net-removal share (60-minute window) that occurred at least twice,
 //    counting overlapping windows once.
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { THRESHOLDS_FILE, type Thresholds } from '../engine/config.ts';
+import { thresholdsFile, type Thresholds } from '../engine/config.ts';
+const THRESHOLDS_FILE = thresholdsFile();
 import { DEFAULT_PRICE_TOLERANCE_PCT } from '../engine/gate.ts';
 
 const REC = new URL('../../recorder/', import.meta.url).pathname;
