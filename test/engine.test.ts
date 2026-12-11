@@ -75,6 +75,13 @@ describe('tick: gate', () => {
     const { src, engine } = setup(presets()); src.staleS = 120;
     expect((await engine.tick()).skip_reason).toMatch(/s old/);
   });
+  it('slow fetches do not look like future data: ages are measured after the last fetch', async () => {
+    const { src, engine } = setup(presets());
+    const q = src.quote.bind(src);
+    src.quote = async (m: string, a: bigint) => { src.t += 8000; return q(m, a); }; // each quote takes 8 s
+    const t = await engine.tick();
+    expect(t.outcome).toBe('OK');
+  });
   it('price disagreement skips the tick', async () => {
     const { src, engine } = setup(presets()); src.quoteSkew = 0.5;
     expect((await engine.tick()).skip_reason).toMatch(/disagree/);

@@ -1,0 +1,36 @@
+{
+  "computed_at": "2026-12-11T13:27:36.261Z",
+  "price_tolerance_pct": {
+    "default": 15,
+    "by_pool": {
+      "8J9QuufdFm8YQ11JCnG3Vj8KU2xLm7HVUmH5wdSP6yK2": {
+        "pct": 10,
+        "samples": 32,
+        "p95_diff_pct": 7.9,
+        "reason": "p95 7.9% over 32 quotes at 2% of the reserve, +2 points, floor 5%"
+      },
+      "91b1aAtR5vYuc1EDYcAWQg8gvFWbdLCKpLzKFZQp3nPE": {
+        "pct": 11,
+        "samples": 36,
+        "p95_diff_pct": 8.55,
+        "reason": "p95 8.55% over 36 quotes at 2% of the reserve, +2 points, floor 5%"
+      },
+      "8Byu8dkuX39ceHrsqJyGVsmUYQ2xaqNw17xdxmERuxTN": {
+        "pct": 12,
+        "samples": 36,
+        "p95_diff_pct": 9.8,
+        "reason": "p95 9.8% over 36 quotes at 2% of the reserve, +2 points, floor 5%"
+      },
+      "ctAdHpqLb6XFdKMjhKHRnv28uP6pe3f66ABUDv7CKhG": {
+        "pct": 8.5,
+        "samples": 31,
+        "p95_diff_pct": 6.18,
+        "reason": "p95 6.18% over 31 quotes at 2% of the reserve, +2 points, floor 5%"
+      }
+    }
+  },
+  "lp_removed_demo_pct": {
+    "value": 5,
+    "reason": "second-largest net-removal share among 15 episodes across the recorder pools (the highest share that occurred at least twice), rounded down; reserve for events older than the recorder is approximated by the first recorded reserve"
+  }
+}

@@ -107,7 +107,8 @@ export class Engine {
       ctxs.push({ bag, pool, bal, ev, price, armed, decimals, probeAmt, probe, dumpAll });
     }
 
-    // 2. Gate.
+    // 2. Gate. Ages and the decision are measured at this moment, after every fetch has returned.
+    const decided = source.now();
     const f = checkFetches(errors);
     if (!f.ok) return finish(f.reason);
     for (const c of ctxs) {
@@ -116,7 +117,7 @@ export class Engine {
       if (c.ev?.ok && 'env' in c.ev) ages.push({ name: 'liquidity events', as_of: c.ev.env.as_of });
       if (c.probe.ok) ages.push({ name: 'probe quote', as_of: c.probe.env.as_of });
       if (c.dumpAll?.ok) ages.push({ name: 'armed-amount quote', as_of: c.dumpAll.env.as_of });
-      const a = checkAges(now, ages);
+      const a = checkAges(decided, ages);
       if (!a.ok) return finish(a.reason);
       const m = checkMint({ mint: c.bag.mint, pool: c.bag.pool, base_mint: c.pool.base_mint, quote_mint: c.pool.quote_mint, balance_raw: c.bal.amount_raw });
       if (!m.ok) return finish(m.reason);
@@ -131,20 +132,20 @@ export class Engine {
       this.rememberCounts(c.pool);
       let soldThisTick = false;
       for (const rule of c.bag.rules) {
-        const res = this.evaluate(rule, c, now);
+        const res = this.evaluate(rule, c, decided);
         const rl: TickRuleLine = { rule_id: rule.id, status: res.status, value: res.value, threshold: res.threshold, reason: res.reason };
         line.rules.push(rl);
         const s = this.rs(rule.id);
         const then = rule.then;
         const coolMs = then.cooldown_min * 60_000;
-        const cooling = s.last_action_at !== null && now.getTime() - s.last_action_at < coolMs;
+        const cooling = s.last_action_at !== null && decided.getTime() - s.last_action_at < coolMs;
         if (!isSell(then)) {
           if (!res.fired) { this.print(`  [${res.status}] ${rule.id}: ${res.reason}`); continue; }
           if (cooling) { rl.status = 'cooldown'; this.print(`  [fired, alert cooling down] ${rule.id}: ${res.reason}`); continue; }
           this.print(`  [fired] ${rule.id}: ${res.reason}`);
-          const hash = this.writeDecision('alert', rule, c, res, now, null, { amount_raw: null, min_out_raw: null, floor_usd: null,
+          const hash = this.writeDecision('alert', rule, c, res, decided, null, { amount_raw: null, min_out_raw: null, floor_usd: null,
             reason: `${rule.id} fired: ${res.reason}. Alert only.` }, [], []);
-          s.last_action_at = now.getTime();
+          s.last_action_at = decided.getTime();
           line.actions.push({ rule_id: rule.id, action: 'alert', step_id: null, receipt_hash: hash, summary: `ALERT ${rule.id}: ${res.reason}` });
           this.print(`  -> ALERT ${rule.id}; receipt ${hash}`);
           continue;
@@ -165,10 +166,10 @@ export class Engine {
           ? { ok: false as const, reason: 'no CoinGecko price', tried: [], derived: [] as Derived[] }
           : await sizeStep({ remaining_raw: remaining, decimals: c.decimals, price_usd: c.price, max_loss_vs_mark_pct: then.max_loss_vs_mark_pct,
             quote: amt => quote(c.bag.mint, amt) });
-        s.last_action_at = now.getTime();
+        s.last_action_at = decided.getTime();
         if (!size.ok) {
           const reason = `${rule.id} fired: ${why}. Skipped: ${size.reason}.`;
-          const hash = this.writeDecision('skip', rule, c, res, now, null, { amount_raw: null, min_out_raw: null, floor_usd: null, reason }, [], size.derived);
+          const hash = this.writeDecision('skip', rule, c, res, decided, null, { amount_raw: null, min_out_raw: null, floor_usd: null, reason }, [], size.derived);
           line.actions.push({ rule_id: rule.id, action: 'skip', step_id: null, receipt_hash: hash, summary: `SKIP ${rule.id}: ${size.reason}` });
           this.print(`  -> SKIP ${rule.id}: ${size.reason}; receipt ${hash}`);
           continue;
@@ -178,9 +179,9 @@ export class Engine {
         const sliceInputs = [input(size.quote, 'quote_slice_min_out_usdc', String(r2(size.worst_usdc)), { label: size.quote.label })];
         const reason = `${rule.id} fired: ${why}. Largest slice inside the floor: ${size.pct}% of what the rule may still sell `
           + `(${fmtTokens(size.amount_raw, c.decimals)} tokens) for at least ${r2(size.worst_usdc)} USDC, floor $${r2(size.floor_usd)}.`;
-        const hash = this.writeDecision('sell', rule, c, res, now, stepId, { amount_raw: size.amount_raw.toString(),
+        const hash = this.writeDecision('sell', rule, c, res, decided, stepId, { amount_raw: size.amount_raw.toString(),
           min_out_raw: size.min_out_raw.toString(), floor_usd: String(r2(size.floor_usd)), reason }, sliceInputs, size.derived);
-        run.appendStep({ at: now.toISOString(), step_id: stepId, rule_id: rule.id, state: 'PLANNED', mode: source.mode, receipt_hash: hash,
+        run.appendStep({ at: decided.toISOString(), step_id: stepId, rule_id: rule.id, state: 'PLANNED', mode: source.mode, receipt_hash: hash,
           amount_raw: size.amount_raw.toString(), min_out_raw: size.min_out_raw.toString(), armed_raw: base.toString(),
           ...(res.event_ids?.length ? { consumed_event_ids: res.event_ids } : {}) });
         s.steps_used = n; s.armed_raw = base;
