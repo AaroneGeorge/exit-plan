@@ -1,0 +1,257 @@
+{
+ "v": 1,
+ "name": "neurabrain",
+ "attribution": "Data provided by CoinGecko (https://www.coingecko.com): onchain pool, liquidity events, minute OHLCV and trades endpoints. Trimmed excerpt for a replay test.",
+ "description": "NEURABRAIN / SOL on meteora-damm-v2: the pool opened 2026-12-10T09:40:02Z, traded 2274 times, and a liquidity provider removed $38130 at 2026-12-10T09:50:47Z. The last trade in CoinGecko's full trade history is at 2026-12-10T09:50:47Z.",
+ "recorded": {
+  "from": "2026-12-10T09:40:02Z",
+  "to": "2026-12-10T09:50:47Z",
+  "fetched": "2026-12-11T10:42:03.559Z to 2026-12-11T10:42:11.196Z"
+ },
+ "replay": {
+  "from": "2026-12-10T09:40:00Z",
+  "to": "2026-12-10T10:50:47Z",
+  "tick_s": 30,
+  "event_lag_s": 3,
+  "event_lag_basis": "an event is visible to a poll 3 s after its block: trades reached CoinGecko within 0-3 s in the spike (SPIKE-2); the recorder measures events (seen_lag_s)"
+ },
+ "pool": {
+  "address": "4NbsTiEpzcKmcHBnSfrXiFZtuo39zRpHF2zAS2Amj9TP",
+  "name": "NEURABRAIN / SOL",
+  "dex": "meteora-damm-v2",
+  "base_mint": "GMcog9HKqvsjpPUX6DqT3JyteWwh5hLAxZi7Yqv7Dpb2",
+  "quote_mint": "So11111111111111111111111111111111111111112",
+  "base_decimals": 6,
+  "created_at": "2026-12-10T09:40:02Z"
+ },
+ "sources": {
+  "pool": {
+   "request": "GET /onchain/networks/solana/pools/4NbsTiEpzcKmcHBnSfrXiFZtuo39zRpHF2zAS2Amj9TP?include=base_token,quote_token,dex",
+   "fetched_at": "2026-12-11T10:42:03.559Z",
+   "body_sha256": "51a813ae294a84d5f420a99bca002e5742695a7685d83fbbe3e7eae55c65423e"
+  },
+  "events": [
+   {
+    "request": "GET /onchain/networks/solana/pools/4NbsTiEpzcKmcHBnSfrXiFZtuo39zRpHF2zAS2Amj9TP/liquidity_events?per_page=50",
+    "fetched_at": "2026-12-11T10:42:04.177Z",
+    "body_sha256": "91bd548cb11b5d0fd1f6c4834672ce084e4227f61e3d0b184349c5cca1ea7cec"
+   }
+  ],
+  "ohlcv": [
+   {
+    "request": "GET /onchain/networks/solana/pools/4NbsTiEpzcKmcHBnSfrXiFZtuo39zRpHF2zAS2Amj9TP/ohlcv/minute?aggregate=1&limit=1000&currency=usd&token=base&before_timestamp=1796985724",
+    "fetched_at": "2026-12-11T10:42:04.535Z",
+    "body_sha256": "96636667f526f048d5f505de767a6a87ec3763e965e5677e8066b59099ec0167"
+   }
+  ],
+  "trades": [
+   {
+    "request": "GET /onchain/networks/solana/pools/4NbsTiEpzcKmcHBnSfrXiFZtuo39zRpHF2zAS2Amj9TP/trades?trading_period=7d&per_page=300",
+    "fetched_at": "2026-12-11T10:42:04.951Z",
+    "body_sha256": "10f28b4bb79560b4766b9485dc2f38b3e957a8c2839536f8095aa015d405b7c5"
+   },
+   {
+    "request": "GET /onchain/networks/solana/pools/4NbsTiEpzcKmcHBnSfrXiFZtuo39zRpHF2zAS2Amj9TP/trades?trading_period=7d&per_page=300&cursor=eyJidCI6IjIwMjYtMTItMTBUMDk6NDk6MTguMDAwMDAwMDAwWiIsImJuIjo0Nzk3NTUwMjgsInR4IjoiRUdwY0hwNU5ETFNEdm4yRTV6ZVhnbWJ3a2JjbVV2VlpialI0OTk4S3ZEeFdKdVlnbUpheVdwZ1JkY0RwUkdvQjRLNVNicGtxZjFYUEEyZ0Z1cHFnaXU2IiwibGkiOjUwLCJ3ZiI6MTc5NjM4MDkyNSwiZnAiOiI5ODQxOTljNzc4MGI1OTdmNzNiOTE5ZDgzYjY2ODE0ODE4YzJjMTI5YjJlMmRlNzhjZjY1NTU5MjMxZjI3MTdjIiwiaWF0IjoxNzk2OTg1NzI1fQ",
+    "fetched_at": "2026-12-11T10:42:05.716Z",
+    "body_sha256": "1737b59c92ead69673a0159484e459fbf9b6560c1bdf83467353794554276569"
+   },
+   {
+    "request": "GET /onchain/networks/solana/pools/4NbsTiEpzcKmcHBnSfrXiFZtuo39zRpHF2zAS2Amj9TP/trades?trading_period=7d&per_page=300&cursor=eyJidCI6IjIwMjYtMTItMTBUMDk6NDc6NDguMDAwMDAwMDAwWiIsImJuIjo0Nzk3NTQ2MDYsInR4IjoiMzRMM3p6ZGQxaEszdUJONDFQZmY5RHVxRUw3cnZkZXVBcWVtWnVydENTNW11QUFiRDVoRlFCam9hTFd1UWt5ZzU0dml5Z0d6R3Zub0NFcHZ1a2FLSGFWQyIsImxpIjo1MCwid2YiOjE3OTYzODA5MjUsImZwIjoiOTg0MTk5Yzc3ODBiNTk3ZjczYjkxOWQ4M2I2NjgxNDgxOGMyYzEyOWIyZTJkZTc4Y2Y2NTU1OTIzMWYyNzE3YyIsImlhdCI6MTc5Njk4NTcyNX0",
+    "fetched_at": "2026-12-11T10:42:06.718Z",
+    "body_sha256": "410a2dea341ad4cf29adf13be2f908843efc9390dba6d0f5e3c7097ab17a2d45"
+   },
+   {
+    "request": "GET /onchain/networks/solana/pools/4NbsTiEpzcKmcHBnSfrXiFZtuo39zRpHF2zAS2Amj9TP/trades?trading_period=7d&per_page=300&cursor=eyJidCI6IjIwMjYtMTItMTBUMDk6NDY6MjMuMDAwMDAwMDAwWiIsImJuIjo0Nzk3NTQyMTMsInR4IjoiNUhjQWZCN3h2Zm1INzNpRzMxeFc4aEp5Z1FDQ3NBamZhcXFRUWVqWGp4M293ak5nZ2dlc3pHU0NVQTI0SkdVUjV6WjhBbmp5alV5RWZLQVVUejk5c3NSNSIsImxpIjo1MCwid2YiOjE3OTYzODA5MjUsImZwIjoiOTg0MTk5Yzc3ODBiNTk3ZjczYjkxOWQ4M2I2NjgxNDgxOGMyYzEyOWIyZTJkZTc4Y2Y2NTU1OTIzMWYyNzE3YyIsImlhdCI6MTc5Njk4NTcyNn0",
+    "fetched_at": "2026-12-11T10:42:07.853Z",
+    "body_sha256": "147e7edbfeb2c3a682a37600840abd3aec7e8cbc2bc000595c2c170b21ba3682"
+   },
+   {
+    "request": "GET /onchain/networks/solana/pools/4NbsTiEpzcKmcHBnSfrXiFZtuo39zRpHF2zAS2Amj9TP/trades?trading_period=7d&per_page=300&cursor=eyJidCI6IjIwMjYtMTItMTBUMDk6NDU6MDQuMDAwMDAwMDAwWiIsImJuIjo0Nzk3NTM4NDEsInR4IjoiNHF6QVVjV0V6M1FuenlwNGhSTTFzU2NpaHNjNnRUWXZlaUF4TkJZYnN4NHk2eGtBZHhEMUJUNXRTNmZOM3RLWERYQ2ZqaFdZdkExTjVUTnZzNkhOSlBNaSIsImxpIjozMCwid2YiOjE3OTYzODA5MjUsImZwIjoiOTg0MTk5Yzc3ODBiNTk3ZjczYjkxOWQ4M2I2NjgxNDgxOGMyYzEyOWIyZTJkZTc4Y2Y2NTU1OTIzMWYyNzE3YyIsImlhdCI6MTc5Njk4NTcyOH0",
+    "fetched_at": "2026-12-11T10:42:08.516Z",
+    "body_sha256": "efb9c4b716642d1dfdf792ce9b03c3477612792b5bc01d107b096d8c01dc24c0"
+   },
+   {
+    "request": "GET /onchain/networks/solana/pools/4NbsTiEpzcKmcHBnSfrXiFZtuo39zRpHF2zAS2Amj9TP/trades?trading_period=7d&per_page=300&cursor=eyJidCI6IjIwMjYtMTItMTBUMDk6NDM6NDAuMDAwMDAwMDAwWiIsImJuIjo0Nzk3NTM0NTIsInR4IjoiMkcyYUR6SkZOUjJmRkNTYkVyNzVBMkpVQWRmTFZyYkhkblRpallFZnlFZ3VKbTljYTlQaHc2dUtxUjFkTU5MODE3RmREYkNuRlVpUTc4cTZwclMyQjJEcSIsImxpIjozMCwid2YiOjE3OTYzODA5MjUsImZwIjoiOTg0MTk5Yzc3ODBiNTk3ZjczYjkxOWQ4M2I2NjgxNDgxOGMyYzEyOWIyZTJkZTc4Y2Y2NTU1OTIzMWYyNzE3YyIsImlhdCI6MTc5Njk4NTcyOH0",
+    "fetched_at": "2026-12-11T10:42:09.534Z",
+    "body_sha256": "b7dc5cf77c5419b11184bcc5817295144f89e74142c126860a1457d513fac9a3"
+   },
+   {
+    "request": "GET /onchain/networks/solana/pools/4NbsTiEpzcKmcHBnSfrXiFZtuo39zRpHF2zAS2Amj9TP/trades?trading_period=7d&per_page=300&cursor=eyJidCI6IjIwMjYtMTItMTBUMDk6NDI6MTcuMDAwMDAwMDAwWiIsImJuIjo0Nzk3NTMwNjYsInR4IjoiM3dOVGtHdmVjdzJxU1NiVkw5ODl6TXJrUFdUTFRSd0JYQzE4YXRSVTdUUEhVeUxHQXNmSlRzcUNzRW5UZ25oSkhYSnNKSlpLNmNVakFyeEtzN1NwNE10VyIsImxpIjo1MCwid2YiOjE3OTYzODA5MjUsImZwIjoiOTg0MTk5Yzc3ODBiNTk3ZjczYjkxOWQ4M2I2NjgxNDgxOGMyYzEyOWIyZTJkZTc4Y2Y2NTU1OTIzMWYyNzE3YyIsImlhdCI6MTc5Njk4NTcyOX0",
+    "fetched_at": "2026-12-11T10:42:10.579Z",
+    "body_sha256": "ba6562afc3a4c1862a5c09a20b6983d2c12025c8e4510b1087ff48d2bdf2be6a"
+   },
+   {
+    "request": "GET /onchain/networks/solana/pools/4NbsTiEpzcKmcHBnSfrXiFZtuo39zRpHF2zAS2Amj9TP/trades?trading_period=7d&per_page=300&cursor=eyJidCI6IjIwMjYtMTItMTBUMDk6NDA6NTYuMDAwMDAwMDAwWiIsImJuIjo0Nzk3NTI2ODgsInR4IjoiNDcyanFUYXFiVlhqdDNqeUpwZ0hhazZSSlV2bmN3TlFZQzFENWN5emg0NVpUZ1hqTU5WYXlnd3Q4dVJnZFM1N1l6dHNleHJ3VDlack5VV003dVZCNENxQyIsImxpIjo1MCwid2YiOjE3OTYzODA5MjUsImZwIjoiOTg0MTk5Yzc3ODBiNTk3ZjczYjkxOWQ4M2I2NjgxNDgxOGMyYzEyOWIyZTJkZTc4Y2Y2NTU1OTIzMWYyNzE3YyIsImlhdCI6MTc5Njk4NTczMH0",
+    "fetched_at": "2026-12-11T10:42:11.196Z",
+    "body_sha256": "41707ade99ffe97b03569d8f482568081c265d1d87a5e7ec98f207fa58eef8f8"
+   }
+  ]
+ },
+ "pool_now": {
+  "reserve_in_usd": "36581.6867",
+  "base_token_price_usd": "0.0000323871316343531446846594686321109392189229246676423355518399955",
+  "quote_token_price_usd": "59.902793312873689607858350705702184635085625235"
+ },
+ "reserve_known_from": "2026-12-10T09:50:47Z",
+ "events": [
+  {
+   "id": "solana_479755440_2ubCY6ugRVxqN6mD7VhFnH8FowX8MsbhGEouZ1mqdjDXyHSRisfPPdwG9Hg8nwNa44C1zNQfReaADujCd23eDF6x_40_1796896247",
+   "type": "liquidity_event",
+   "attributes": {
+    "block_number": 479755440,
+    "block_timestamp": "2026-12-10T09:50:47Z",
+    "tx_hash": "2ubCY6ugRVxqN6mD7VhFnH8FowX8MsbhGEouZ1mqdjDXyHSRisfPPdwG9Hg8nwNa44C1zNQfReaADujCd23eDF6x",
+    "tx_from_address": "55VZ8GjQbUxGZFCDcLipZAGiNUSqg2pFrXDF6xZjp5Ys",
+    "kind": "remove",
+    "base_token_address": "GMcog9HKqvsjpPUX6DqT3JyteWwh5hLAxZi7Yqv7Dpb2",
+    "base_token_amount": "587754976.175255",
+    "quote_token_address": "So11111111111111111111111111111111111111112",
+    "quote_token_amount": "319.333751176",
+    "volume_in_usd": "38130.277437312617190719636026395195637371486337639206929085478999965351196825",
+    "base_token_price_in_usd": "0.000032328596971548745192959395904960660469895472869190646044033615",
+    "quote_token_price_in_usd": "59.902793312873689607858350705702184635085625235"
+   }
+  }
+ ],
+ "candles": [
+  [
+   1796895600,
+   0.000011817300809050246,
+   0.000014745809872312342,
+   0.000011817300809050246,
+   0.00001462509436982548,
+   8445.173048219474
+  ],
+  [
+   1796895660,
+   0.00001462509436982548,
+   0.00001703787073428717,
+   0.00001462509436982548,
+   0.000017022075687834256,
+   8751.489789097437
+  ],
+  [
+   1796895720,
+   0.000017022075687834256,
+   0.00001861662818820323,
+   0.000016972474913359818,
+   0.000018092727563442733,
+   7341.5917298472605
+  ],
+  [
+   1796895780,
+   0.000018092727563442733,
+   0.000018721488317484446,
+   0.000017833714371308734,
+   0.000018599038997351087,
+   9148.090231107826
+  ],
+  [
+   1796895840,
+   0.000018599038997351087,
+   0.000021230057478265164,
+   0.000018228431632967804,
+   0.000021149487741296008,
+   8055.89712417337
+  ],
+  [
+   1796895900,
+   0.000021149487741296008,
+   0.000023624284045489687,
+   0.000020347991028723336,
+   0.000023383338316547638,
+   10233.770556883443
+  ],
+  [
+   1796895960,
+   0.000023383338316547638,
+   0.000026033064434513622,
+   0.000023293251765389053,
+   0.00002582055764098254,
+   7295.032352160153
+  ],
+  [
+   1796896020,
+   0.00002582055764098254,
+   0.00002753639458335785,
+   0.000025448401473934454,
+   0.000027046310466247737,
+   8214.17973619902
+  ],
+  [
+   1796896080,
+   0.000027046310466247737,
+   0.00002884735835409418,
+   0.000027046310466247737,
+   0.00002875118748610842,
+   6713.4303515585425
+  ],
+  [
+   1796896140,
+   0.00002875118748610842,
+   0.00003082184189463756,
+   0.000028489125008923888,
+   0.00003082184189463756,
+   7440.681911280476
+  ],
+  [
+   1796896200,
+   0.00003082184189463756,
+   0.000032827795479412,
+   0.00003047704665403841,
+   0.00003232848909275865,
+   5649.601968963981
+  ]
+ ],
+ "trades_summary": {
+  "count": 2274,
+  "buys": 1583,
+  "sells": 691,
+  "unique_wallets": 1059,
+  "first_at": "2026-12-10T09:40:06Z",
+  "last_at": "2026-12-10T09:50:47Z",
+  "last_trades": [
+   {
+    "block_timestamp": "2026-12-10T09:50:45Z",
+    "kind": "buy",
+    "tx_from_address": "ERijCbbpjeQmc49newBzkdDTn4YCAN2bsBmVvJRU6nbo",
+    "volume_in_usd": "0.009035604583474273338406452866874970796275854817534526",
+    "tx_hash": "2cihQMxhoQfawiadrq7wEKZMB2RhjNFvKuPtnXVkLN1WTzNexXY4VncLDPxhvHCjFaUYHTS3Xigiwv7jZvZRqykd"
+   },
+   {
+    "block_timestamp": "2026-12-10T09:50:47Z",
+    "kind": "buy",
+    "tx_from_address": "As9ui8m8Douwtvs6okuUR7YKTSWRBbHw5c3gjmBwR1Ec",
+    "volume_in_usd": "0.027704382976477639833048800759529497669696115729309915",
+    "tx_hash": "5qdAoWXTpBmTWEtv8N1rNLZH7RvijvHMnBGtYACFZYpnQgruxPTpWzFuEXLgiPpGTwm5NMaFhn8iCCvpQgt1dxsx"
+   },
+   {
+    "block_timestamp": "2026-12-10T09:50:47Z",
+    "kind": "buy",
+    "tx_from_address": "CCYoYweDN1f7W11QEpFcjt1ybEMWtmrRc1ZDf4e2gqif",
+    "volume_in_usd": "0.021361755414923947829989542870108338956163979558177645",
+    "tx_hash": "2P4vMdHgG7jvzuqDtCn6Gaj4sbur45QLaEyXZ93BEQvgjH1hAKcyNkXukFeqsN7SzBChQ9B43pcb33KUbSJjCg2K"
+   },
+   {
+    "block_timestamp": "2026-12-10T09:50:47Z",
+    "kind": "buy",
+    "tx_from_address": "A6JPJ6o43qJw8MVbz9iEWcdW9sCuQMAxBXaGZ8PX8a9h",
+    "volume_in_usd": "93.286110792492244087082453150150662957947261315565377265",
+    "tx_hash": "2g8AuSmSZfoK83MwR9QnP7BUJWbaLyZj5ebcPZCDC5vPEBVD8Sq7tZKDjiu3Tsb9Wf8rF8H8FZuxEszX5gYGbvrP"
+   },
+   {
+    "block_timestamp": "2026-12-10T09:50:47Z",
+    "kind": "sell",
+    "tx_from_address": "C6JGTraxY6NQMqoEbQTamLxyX8CiZdibUGaT15UKBcJf",
+    "volume_in_usd": "29.3294371983764943152396555417299535605116549262211038701806837057151741679303",
+    "tx_hash": "2CuCwnwacEkqTAYqUfcGX7AFcyXmj281Z1gByNSBR394yxeDwLjD8jA4p3dzbi9nDBXU6hL2LKojpAexhJjG46ib"
+   }
+  ]
+ },
+ "quotes": [],
+ "paper_bag": {
+  "amount_raw": "10000000000000",
+  "decimals": 6,
+  "note": "A paper bag of 10,000,000 tokens that exists only in this replay (about $324 at the last price). No wallet holds it."
+ }
+}

@@ -39,7 +39,7 @@ export function lpRemoved(i: LpRemovedIn): TriggerResult {
   }
   if (i.reserve_usd === null) {
     return { ...base, status: 'not_evaluated', fired: false, value: null, evidence: [], derived: [],
-      reason: 'not evaluated: the pool reserve is unknown (CoinGecko returned null)' };
+      reason: 'not evaluated: the pool reserve is unknown' };
   }
   const t1 = i.now.getTime(), t0 = t1 - i.when.window_min * 60_000;
   const inWindow = ev.value.data.filter(e => {
@@ -78,7 +78,7 @@ export function lpRemoved(i: LpRemovedIn): TriggerResult {
 // ---------------- sell_pressure ----------------
 export interface CountsPoll {
   as_of: string;
-  counts: { buys: number; sells: number; buyers: number; sellers: number; unique_traders: number } | null;
+  counts: { buys: number; sells: number; buyers: number; sellers: number; unique_traders: number | null } | null;
   env: Meta;
 }
 export interface SellPressureIn {
@@ -95,7 +95,7 @@ export const WASH_RATIO = 0.95;
 type Counts = NonNullable<CountsPoll['counts']>;
 const ratio = (c: Counts) => (c.buyers > 0 ? c.sellers / c.buyers : c.sellers > 0 ? Infinity : 0);
 const holds = (c: Counts, w: SellPressureIn['when']) =>
-  ratio(c) >= w.min_sellers_per_buyer && c.sells > c.buys && c.unique_traders >= w.min_unique_traders;
+  ratio(c) >= w.min_sellers_per_buyer && c.sells > c.buys && (c.unique_traders ?? 0) >= w.min_unique_traders;
 
 export function sellPressure(i: SellPressureIn): TriggerResult {
   const base = { rule_id: i.rule_id, type: 'sell_pressure' as const, threshold: i.when.min_sellers_per_buyer };
@@ -105,6 +105,10 @@ export function sellPressure(i: SellPressureIn): TriggerResult {
       reason: `not evaluated: no ${i.when.window} trade counts from CoinGecko` };
   }
   const c = cur.counts;
+  if (c.unique_traders === null) {
+    return { ...base, status: 'not_evaluated', fired: false, value: null, evidence: [], derived: [],
+      reason: `not evaluated: CoinGecko returned no ${i.when.window} unique-trader count` };
+  }
   const evidence = [input(cur.env, `transactions.${i.when.window}`, c, {
     note: 'Pool counts from CoinGecko; trades flagged anomalous by CoinGecko are excluded from its trade list.' })];
   if (c.buys >= WASH_MIN_BUYS && c.buyers / c.buys >= WASH_RATIO && c.sells > 0 && c.sellers / c.sells >= WASH_RATIO) {
@@ -141,6 +145,8 @@ export interface ExitGapIn {
   when: { min_gap_pct: number };
   armed_tokens: number;
   price_usd: number | null;
+  /** CoinGecko's own field name for the price: base_token_price_usd or quote_token_price_usd. */
+  price_field: string;
   price_env: Meta;
   /** Worst-case-free quote for the whole armed amount, in USDC (outAmount / 1e6), or why there is none. */
   quote: { out_usdc: number; env: Meta } | { missing: string };
@@ -160,7 +166,7 @@ export function exitGap(i: ExitGapIn): TriggerResult {
   const fired = gap >= i.when.min_gap_pct;
   return { ...base, status: fired ? 'fired' : 'not_fired', fired, value: r2(gap),
     reason: `the armed amount sells for ${r2(i.quote.out_usdc)} USDC against $${r2(shown)} at the CoinGecko price: ${r2(gap)}% under (threshold ${i.when.min_gap_pct}%)`,
-    evidence: [input(i.price_env, 'token_price_usd', String(i.price_usd)), input(i.quote.env, 'quote_out_usdc', String(i.quote.out_usdc))],
+    evidence: [input(i.price_env, i.price_field, String(i.price_usd)), input(i.quote.env, 'quote_out_usdc', String(i.quote.out_usdc))],
     derived: [derived('shown_usd', r2(shown), 'armed tokens x CoinGecko pool price (USDC counted at $1)'),
       derived('exit_gap_pct', r2(gap), '(1 - quote_out_usdc / shown_usd) x 100')] };
 }

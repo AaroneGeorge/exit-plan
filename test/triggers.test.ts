@@ -101,7 +101,7 @@ describe('exit_gap', () => {
   const lindy = bal.value.data.attributes.balances[0];
   const tokens = Number(lindy.balance_raw) / 1e6;
   it('the real LINDY bag is about 86% under the CoinGecko price (SPIKE-7) and fires', () => {
-    const r = exitGap({ rule_id: 'gap-alert', when: { min_gap_pct: 25 }, armed_tokens: tokens, price_usd: dec(lindy.price_usd), price_env: bal,
+    const r = exitGap({ rule_id: 'gap-alert', when: { min_gap_pct: 25 }, armed_tokens: tokens, price_usd: dec(lindy.price_usd), price_field: 'price_usd', price_env: bal,
       quote: { out_usdc: Number(order.value.outAmount) / 1e6, env: order } });
     expect(r.fired).toBe(true);
     expect(r.value).toBeGreaterThan(85); expect(r.value).toBeLessThan(87);
@@ -109,8 +109,8 @@ describe('exit_gap', () => {
   });
   it('does not fire under the threshold; no price or no quote is not evaluated', () => {
     const q = { out_usdc: 99, env: order };
-    expect(exitGap({ rule_id: 'g', when: { min_gap_pct: 2 }, armed_tokens: 100, price_usd: 1, price_env: bal, quote: q }).status).toBe('not_fired');
-    expect(exitGap({ rule_id: 'g', when: { min_gap_pct: 2 }, armed_tokens: 100, price_usd: null, price_env: bal, quote: q }).status).toBe('not_evaluated');
-    expect(exitGap({ rule_id: 'g', when: { min_gap_pct: 2 }, armed_tokens: 100, price_usd: 1, price_env: bal, quote: { missing: 'no quote was recorded' } }).reason).toMatch(/recorded/);
+    expect(exitGap({ rule_id: 'g', when: { min_gap_pct: 2 }, armed_tokens: 100, price_usd: 1, price_field: 'price_usd', price_env: bal, quote: q }).status).toBe('not_fired');
+    expect(exitGap({ rule_id: 'g', when: { min_gap_pct: 2 }, armed_tokens: 100, price_usd: null, price_field: 'price_usd', price_env: bal, quote: q }).status).toBe('not_evaluated');
+    expect(exitGap({ rule_id: 'g', when: { min_gap_pct: 2 }, armed_tokens: 100, price_usd: 1, price_field: 'price_usd', price_env: bal, quote: { missing: 'no quote was recorded' } }).reason).toMatch(/recorded/);
   });
 });

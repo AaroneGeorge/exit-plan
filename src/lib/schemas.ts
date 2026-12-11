@@ -10,7 +10,7 @@ const Address = z.string().regex(/^[1-9A-HJ-NP-Za-km-z]{32,44}$/, 'base58 addres
 export const TxCounts = z.object({
   buys: z.number().int().nonnegative(), sells: z.number().int().nonnegative(),
   buyers: z.number().int().nonnegative(), sellers: z.number().int().nonnegative(),
-  unique_traders: z.number().int().nonnegative(),
+  unique_traders: z.number().int().nonnegative().nullable(), // null on some pools (seen 11 Dec)
 }).passthrough();
 export const WINDOWS = ['m5', 'm15', 'm30', 'h1', 'h6', 'h24'] as const;
 export type WindowKey = typeof WINDOWS[number];

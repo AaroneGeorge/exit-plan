@@ -11,7 +11,16 @@
     "record": "bin/with-cg-key.sh node recorder/record.ts",
     "check-key": "scripts/check-no-key.sh",
     "test": "vitest run",
-    "typecheck": "tsc -p ."
+    "typecheck": "tsc -p .",
+    "check-plan": "node src/cli.ts check-plan",
+    "make-plan": "bin/cg-env.sh node src/cli.ts make-plan",
+    "dry-run": "bin/cg-env.sh node src/cli.ts dry-run",
+    "agent:dry-run": "bin/cg-env.sh node src/cli.ts run",
+    "replay": "node src/cli.ts replay",
+    "summary": "node src/cli.ts summary",
+    "backfill": "bin/cg-env.sh node src/replay/backfill.ts",
+    "fixture:build": "node src/replay/build-fixture.ts",
+    "thresholds": "node src/replay/thresholds.ts"
   },
   "dependencies": {
     "zod": "^3.25.76"

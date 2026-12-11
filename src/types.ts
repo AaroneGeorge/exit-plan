@@ -114,6 +114,8 @@ export interface StepLine {
   receipt_hash?: string;
   amount_raw?: string;
   min_out_raw?: string;
+  /** Armed amount at the rule's first step; later steps sell from the same base. */
+  armed_raw?: string;
   /** Event ids consumed by this step (lp_removed). */
   consumed_event_ids?: string[];
   signature?: string;
