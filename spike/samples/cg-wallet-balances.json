@@ -1,0 +1,70 @@
+{
+  "request": "GET /onchain/wallets/ArTbfyWWNBLkDhU2ar8RBEPDHkEv6jVWJTwxjDnVYnMX/balances?networks=solana",
+  "status": 200,
+  "body": {
+    "data": {
+      "id": "ArTbfyWWNBLkDhU2ar8RBEPDHkEv6jVWJTwxjDnVYnMX",
+      "type": "wallet_balance",
+      "attributes": {
+        "wallet_address": "ArTbfyWWNBLkDhU2ar8RBEPDHkEv6jVWJTwxjDnVYnMX",
+        "total_value_usd": "5044.19737368714",
+        "total_holdings": 19,
+        "networks": [
+          {
+            "network": "solana",
+            "value_usd": "5044.19737368714",
+            "holdings": 19,
+            "last_updated_at": "2026-12-11T10:15:01Z"
+          }
+        ],
+        "balances": [
+          {
+            "network": "solana",
+            "address": "B7e4nEFFZcPj5i1E3pg8HNfm4LFucAUNVQZ82Yd3tech",
+            "token_type": "spl",
+            "name": "Mermail",
+            "symbol": "MER",
+            "decimals": 9,
+            "coingecko_coin_id": null,
+            "balance_raw": "100000000000000000",
+            "balance": "100000000.0",
+            "price_usd": "0.0000504241329",
+            "value_usd": "5042.41329",
+            "h24_price_change_percentage": "1040.9454988403",
+            "total_reserve_in_usd": "8520.184"
+          },
+          {
+            "network": "solana",
+            "address": "11111111111111111111111111111111",
+            "token_type": "native",
+            "name": "Solana",
+            "symbol": "SOL",
+            "decimals": 9,
+            "coingecko_coin_id": "solana",
+            "balance_raw": "31221433",
+            "balance": "0.031221433",
+            "price_usd": "57.1108370657",
+            "value_usd": "1.78308217302067",
+            "h24_price_change_percentage": "-3.58888734572686",
+            "total_reserve_in_usd": "15660881000.0"
+          },
+          {
+            "network": "solana",
+            "address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "token_type": "spl",
+            "name": "USD Coin",
+            "symbol": "USDC",
+            "decimals": 6,
+            "coingecko_coin_id": "usd-coin",
+            "balance_raw": "1000",
+            "balance": "0.001",
+            "price_usd": "1.0015141157",
+            "value_usd": "0.0010015141157",
+            "h24_price_change_percentage": "0.06697081038",
+            "total_reserve_in_usd": "288953400.0"
+          }
+        ]
+      }
+    }
+  }
+}

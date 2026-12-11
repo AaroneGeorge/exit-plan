@@ -1,0 +1,127 @@
+{
+  "request": "GET /swap/v2/build?inputMint=L1NDYkXzdVm5VYNC58SUuZJWKkGfg3RQGaAfxSQQar6&outputMint=EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v&amount=4199899536996&slippageBps=100&taker=GELC1pQXrrEDvJc9YVcKVQo7LQogCZVCma7oC8rDFghS",
+  "status": 200,
+  "note": "instruction account lists cut to 3, lookup tables to counts",
+  "body": {
+    "inputMint": "L1NDYkXzdVm5VYNC58SUuZJWKkGfg3RQGaAfxSQQar6",
+    "outputMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "inAmount": "4199899536996",
+    "outAmount": "685154475",
+    "otherAmountThreshold": "678302931",
+    "swapMode": "ExactIn",
+    "slippageBps": 100,
+    "priceImpactPct": "0.0680968774711229760611100944",
+    "routePlan": [
+      {
+        "percent": 100,
+        "bps": 10000,
+        "swapInfo": {
+          "ammKey": "pdRbDxjbxCfpdXknK7iSTosB4JgXZyxtyTiPdmFNh1S",
+          "label": "Meteora DAMM v2",
+          "inputMint": "L1NDYkXzdVm5VYNC58SUuZJWKkGfg3RQGaAfxSQQar6",
+          "outputMint": "So11111111111111111111111111111111111111112",
+          "inAmount": "4199899536996",
+          "outAmount": "11925194810"
+        }
+      },
+      {
+        "percent": 80.78,
+        "bps": 8078,
+        "swapInfo": {
+          "ammKey": "8FnX3xo2yYw3EUE6w3nQA4GfXGS9wpK6oj3veJpbFzLo",
+          "label": "BisonFi",
+          "inputMint": "So11111111111111111111111111111111111111112",
+          "outputMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+          "inAmount": "9633172367",
+          "outAmount": "553466970"
+        }
+      },
+      {
+        "percent": 19.22,
+        "bps": 1922,
+        "swapInfo": {
+          "ammKey": "FJnaiidSLXFweWkgbinxEHRykVHsnkzDcYbNDR3RF5LN",
+          "label": "BisonFi",
+          "inputMint": "So11111111111111111111111111111111111111112",
+          "outputMint": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+          "inAmount": "2292022443",
+          "outAmount": "131771576"
+        }
+      },
+      {
+        "percent": 100,
+        "bps": 10000,
+        "swapInfo": {
+          "ammKey": "H7o7KCr5n3whqcPsPkeCPWrzivKrarqzidD3kt8fijvB",
+          "label": "Deriverse",
+          "inputMint": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+          "outputMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+          "inAmount": "131771576",
+          "outAmount": "131687505"
+        }
+      }
+    ],
+    "computeBudgetInstructions": [
+      {
+        "programId": "ComputeBudget111111111111111111111111111111",
+        "accounts": [],
+        "data": "A1oSAAAAAAAA"
+      }
+    ],
+    "setupInstructions": [
+      {
+        "programId": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL",
+        "accounts": [
+          {
+            "pubkey": "GELC1pQXrrEDvJc9YVcKVQo7LQogCZVCma7oC8rDFghS",
+            "isSigner": true,
+            "isWritable": true
+          },
+          {
+            "pubkey": "5n9WbvVvkt3P9MuzYZvEMxqSXVFWxHfbiR5vtmN4GuFh",
+            "isSigner": false,
+            "isWritable": true
+          },
+          {
+            "pubkey": "GELC1pQXrrEDvJc9YVcKVQo7LQogCZVCma7oC8rDFghS",
+            "isSigner": false,
+            "isWritable": false
+          }
+        ],
+        "data": "AQ=="
+      }
+    ],
+    "swapInstruction": {
+      "programId": "JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4",
+      "accounts": [
+        {
+          "pubkey": "GGztQqQ6pCPaJQnNpXBgELr5cs3WwDakRbh1iEMzjgSJ",
+          "isSigner": false,
+          "isWritable": false
+        },
+        {
+          "pubkey": "GELC1pQXrrEDvJc9YVcKVQo7LQogCZVCma7oC8rDFghS",
+          "isSigner": true,
+          "isWritable": false
+        },
+        {
+          "pubkey": "6UzEoacsWhUrZ5aVhhg2euD9wV9EcfAcSUXJjS8u1KMN",
+          "isSigner": false,
+          "isWritable": true
+        }
+      ],
+      "data": "0ZhTk3z+2OkAZB6F3dEDAACroNYoAAAAAGQAAAAAAAQAAABsECcAAc0Bjh8BBM0BggcBA6EBAQAAABAnAwQ="
+    },
+    "cleanupInstruction": null,
+    "otherInstructions": [],
+    "tipInstruction": null,
+    "addressesByLookupTableAddress": {
+      "H63LBmpuqbAFcaoRjAdP3UTXuSY3LdfwSjaLDgjn5Jdt": 245,
+      "DttEs7CNMNwtH4gc5cfusPJn3xHvavEt8eAfDtDGTEFc": 253,
+      "A8vomRN7pStTMp7SiS68FNHRVWYowMJPAD8yagzhk42P": 192,
+      "8BNMiq1CM4g3zZbhbWQHn27631FPAJLGMF2c52y3Vs5i": 255
+    },
+    "blockhashWithMetadata": "(cut)",
+    "transactionVersion": 0
+  }
+}

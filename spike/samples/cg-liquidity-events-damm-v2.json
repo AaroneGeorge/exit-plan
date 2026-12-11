@@ -1,0 +1,47 @@
+{
+  "request": "GET /onchain/networks/solana/pools/8J9QuufdFm8YQ11JCnG3Vj8KU2xLm7HVUmH5wdSP6yK2/liquidity_events?per_page=50",
+  "status": 200,
+  "body": {
+    "data": [
+      {
+        "id": "solana_480159791_3h1FJ4BbukmLGgaNYhHwfm7LRUfZywShFoWGjUhTurb9FmniEDyFLS1bz5td9x9rpZ3v2VSGxHRiYy97XHkRd2km_40_1796982976",
+        "type": "liquidity_event",
+        "attributes": {
+          "block_number": 480159791,
+          "tx_hash": "3h1FJ4BbukmLGgaNYhHwfm7LRUfZywShFoWGjUhTurb9FmniEDyFLS1bz5td9x9rpZ3v2VSGxHRiYy97XHkRd2km",
+          "tx_from_address": "E4mxjKqGfQ6bSABs8AVFV4gda7SGa7hkSEyUPEdRFzMf",
+          "block_timestamp": "2026-12-11T09:56:16Z",
+          "kind": "add",
+          "base_token_address": "5moAEe9WVezdNXGVAq5cQg4V8sdoSyBvC6MXpeY4EAZk",
+          "base_token_amount": "65026.191615",
+          "quote_token_address": "So11111111111111111111111111111111111111112",
+          "quote_token_amount": "0.039211011",
+          "base_token_price_in_usd": "0.000034603884194067990842087492673152161073116691642681928412237212",
+          "quote_token_price_in_usd": "57.414728373037095579137565129452905760464862767",
+          "volume_in_usd": "4.50144835002390467699726094196349530374738111508223162643184965834537738"
+        }
+      },
+      {
+        "id": "solana_480145077_3dCH3PeZrcurVmgsUHMpPNWmMUG9MRRNngz4jDFnLiyshp3h4zPXdbjAUS37tiTB8qTdL66JLVtJxT9bN2t9b5zU_30_1796979824",
+        "type": "liquidity_event",
+        "attributes": {
+          "block_number": 480145077,
+          "tx_hash": "3dCH3PeZrcurVmgsUHMpPNWmMUG9MRRNngz4jDFnLiyshp3h4zPXdbjAUS37tiTB8qTdL66JLVtJxT9bN2t9b5zU",
+          "tx_from_address": "4V76W2BuJTbYxgV5tL68gREM76qfVKkS7jVgk3bBuGHk",
+          "block_timestamp": "2026-12-11T09:03:44Z",
+          "kind": "remove",
+          "base_token_address": "5moAEe9WVezdNXGVAq5cQg4V8sdoSyBvC6MXpeY4EAZk",
+          "base_token_amount": "8682826.648394",
+          "quote_token_address": "So11111111111111111111111111111111111111112",
+          "quote_token_amount": "4.889988188",
+          "base_token_price_in_usd": "0.0000318638692744352608596920910354269676682049182395955503908718",
+          "quote_token_price_in_usd": "56.917859625934956903488244378068448034046012109",
+          "volume_in_usd": "554.9961145140733103518399409015779879372591327382091999544891278457298892"
+        }
+      }
+    ],
+    "meta": {
+      "next_cursor": null
+    }
+  }
+}

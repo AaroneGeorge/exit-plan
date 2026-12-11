@@ -1,0 +1,10 @@
+{
+  "request": "GET /onchain/networks/solana/pools/DNbigxWkHfPoV3e2VXgdAFD1vNHu1tkhNB7qBxYAUFgc/liquidity_events?per_page=50",
+  "status": 200,
+  "body": {
+    "data": [],
+    "meta": {
+      "next_cursor": null
+    }
+  }
+}

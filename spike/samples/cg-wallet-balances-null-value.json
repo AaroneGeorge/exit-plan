@@ -1,0 +1,41 @@
+{
+  "request": "GET /onchain/wallets/GELC1pQXrrEDvJc9YVcKVQo7LQogCZVCma7oC8rDFghS/balances?networks=solana",
+  "status": 200,
+  "note": "LINDY row: price_usd present, value_usd null",
+  "body": {
+    "data": {
+      "id": "GELC1pQXrrEDvJc9YVcKVQo7LQogCZVCma7oC8rDFghS",
+      "type": "wallet_balance",
+      "attributes": {
+        "wallet_address": "GELC1pQXrrEDvJc9YVcKVQo7LQogCZVCma7oC8rDFghS",
+        "total_value_usd": "1.25710775445581",
+        "total_holdings": 3,
+        "networks": [
+          {
+            "network": "solana",
+            "value_usd": "1.25710775445581",
+            "holdings": 3,
+            "last_updated_at": "2026-12-11T10:14:36Z"
+          }
+        ],
+        "balances": [
+          {
+            "network": "solana",
+            "address": "L1NDYkXzdVm5VYNC58SUuZJWKkGfg3RQGaAfxSQQar6",
+            "token_type": "spl",
+            "name": "LINDY",
+            "symbol": "LINDY",
+            "decimals": 6,
+            "coingecko_coin_id": null,
+            "balance_raw": "419989953699648",
+            "balance": "419989953.699648",
+            "price_usd": "0.0001786593383",
+            "value_usd": null,
+            "h24_price_change_percentage": "-28.7139759910124",
+            "total_reserve_in_usd": "12785.869"
+          }
+        ]
+      }
+    }
+  }
+}

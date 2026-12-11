@@ -1,0 +1,9 @@
+{
+  "_note": "Picked in the day-0 spike (spike/SPIKE.md, SPIKE-8). Pools on DEXes where CoinGecko reports liquidity events.",
+  "pools": [
+    { "name": "THUS / SOL", "dex": "meteora-damm-v2", "address": "8J9QuufdFm8YQ11JCnG3Vj8KU2xLm7HVUmH5wdSP6yK2", "mint": "5moAEe9WVezdNXGVAq5cQg4V8sdoSyBvC6MXpeY4EAZk" },
+    { "name": "INSCRIBOOR / WBTC", "dex": "meteora-damm-v2", "address": "91b1aAtR5vYuc1EDYcAWQg8gvFWbdLCKpLzKFZQp3nPE", "mint": "3WYmcE3JC61otswaiD1nJw9zg8etxtrYWHRqsxm8ETCH" },
+    { "name": "QWANTA / SOL", "dex": "meteora-damm-v2", "address": "8Byu8dkuX39ceHrsqJyGVsmUYQ2xaqNw17xdxmERuxTN", "mint": "BBrfbq5MpD2z6eurn9TrSsJWNEmgMEmdZYbRjZRXQRUr" },
+    { "name": "QEPE / WBTC", "dex": "pumpswap", "address": "ctAdHpqLb6XFdKMjhKHRnv28uP6pe3f66ABUDv7CKhG", "mint": "A5uLjxNRJEJeR7gUGYGJJePXkFC6Wijq7neJnh3s5AaL" }
+  ]
+}

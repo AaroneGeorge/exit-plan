@@ -1,0 +1,60 @@
+{
+  "request": "GET /onchain/wallets/ArTbfyWWNBLkDhU2ar8RBEPDHkEv6jVWJTwxjDnVYnMX/pnl?networks=solana",
+  "status": 200,
+  "body": {
+    "data": {
+      "id": "ArTbfyWWNBLkDhU2ar8RBEPDHkEv6jVWJTwxjDnVYnMX",
+      "type": "wallet_pnl",
+      "attributes": {
+        "wallet_address": "ArTbfyWWNBLkDhU2ar8RBEPDHkEv6jVWJTwxjDnVYnMX",
+        "total_realized_pnl_usd": "5118.5080392826385",
+        "total_unrealized_pnl_usd": "-3017.8291299545126",
+        "total_tokens": 113,
+        "networks": [
+          {
+            "network": "solana",
+            "realized_pnl_usd": "5118.5080392826385",
+            "unrealized_pnl_usd": "-3017.8291299545126",
+            "tokens": 113
+          }
+        ],
+        "token_stats": [
+          {
+            "network": "solana",
+            "address": "J1toso1uCk3RLmjorhTtrVwY9HJ7X8V9yYac6Y7kGCPn",
+            "name": "Jito Staked SOL",
+            "symbol": "JitoSOL",
+            "decimals": 9,
+            "realized_pnl_usd": "1381.9289334972307",
+            "unrealized_pnl_usd": null,
+            "average_buy_price_usd": "198.9856949966839963092846665952692009",
+            "average_sell_price_usd": "249.176163455791702016895019844197592495",
+            "total_buy_count": 12,
+            "total_sell_count": 11,
+            "total_buy_token_amount": "4.729108431999999",
+            "total_sell_token_amount": "9.322536431",
+            "total_buy_usd": "941.0249280561983",
+            "total_sell_usd": "2322.953861553429"
+          },
+          {
+            "network": "solana",
+            "address": "SENDdRQtYMWaQrBroBrJ2Q53fgVuq95CV9UPGEvpCxa",
+            "name": "Send",
+            "symbol": "SEND",
+            "decimals": 6,
+            "realized_pnl_usd": "1117.89533459994469",
+            "unrealized_pnl_usd": null,
+            "average_buy_price_usd": "0.004502201058076301144385212876023383",
+            "average_sell_price_usd": "0.004861524725005859238203503542072341",
+            "total_buy_count": 4,
+            "total_sell_count": 5,
+            "total_buy_token_amount": "14010.604152999998",
+            "total_sell_token_amount": "242922.531149",
+            "total_buy_usd": "63.07855684192481",
+            "total_sell_usd": "1180.9738914418695"
+          }
+        ]
+      }
+    }
+  }
+}

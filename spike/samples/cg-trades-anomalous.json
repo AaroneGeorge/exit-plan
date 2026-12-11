@@ -1,0 +1,30 @@
+{
+  "request": "GET /onchain/networks/solana/pools/ctAdHpqLb6XFdKMjhKHRnv28uP6pe3f66ABUDv7CKhG/trades?per_page=300&include_anomalous=true",
+  "status": 200,
+  "note": "only the trade with is_anomalous=true from the include_anomalous=true page",
+  "body": {
+    "data": [
+      {
+        "id": "solana_480166827_3TEnoNH2jYDQMoLWBosHhtfdSwGXSH4HjkjvXUjVehqgUJ86oPsB9HumtisGeNNT2tuofbnaSNhLKdPRPWc3oaDy_28_1796984486",
+        "type": "trade",
+        "attributes": {
+          "block_number": 480166827,
+          "block_timestamp": "2026-12-11T10:21:23Z",
+          "tx_hash": "3TEnoNH2jYDQMoLWBosHhtfdSwGXSH4HjkjvXUjVehqgUJ86oPsB9HumtisGeNNT2tuofbnaSNhLKdPRPWc3oaDy",
+          "tx_from_address": "BtHSzvi3SAuHk3KPoZLUKYkTgrecBhrXuhcxZkWCR4y6",
+          "kind": "buy",
+          "from_token_address": "3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh",
+          "to_token_address": "A5uLjxNRJEJeR7gUGYGJJePXkFC6Wijq7neJnh3s5AaL",
+          "from_token_amount": "0.00000019",
+          "to_token_amount": "35.040062",
+          "price_from_in_usd": "47008.947969937245872581119715219288372256767317795886268325381",
+          "price_to_in_usd": "0.000254899666395797969822800065081562457426189267874316732386842802",
+          "price_from_in_currency_token": "817.012153872801",
+          "price_to_in_currency_token": "0.00000443013797281044",
+          "volume_in_usd": "0.00893170011428807671579041274589166479072878579038121839098182239",
+          "is_anomalous": true
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,13 @@
+# secrets: never commit
+.env
+.env*
+!.env.example
+*.key
+*keypair*.json
+
+node_modules/
+# raw API responses and recorder output stay local (CoinGecko key terms: no republishing data)
+spike/raw/
+recorder/data/
+recorder/state/
+*.log

@@ -1,0 +1,216 @@
+{
+  "request": "GET /onchain/pools/megafilter?networks=solana&dexes=meteora-damm-v2&reserve_in_usd_min=2000&reserve_in_usd_max=50000&pool_created_hour_min=24&tx_count_min=100&tx_count_duration=24h&sells_min=30&sells_duration=24h&sort=h24_tx_count_desc&include=base_token,quote_token",
+  "status": 200,
+  "body": {
+    "data": [
+      {
+        "id": "solana_YPdN7yKUMtjKT9XrJaHp8xjsyCnYhZqsDFaAicgp96d",
+        "type": "pool",
+        "attributes": {
+          "base_token_price_usd": "0.00002636516741",
+          "base_token_price_native_currency": "0.000000453290582020275",
+          "quote_token_price_usd": "47027.1094615723751106194676292851696311522690554160662724307394",
+          "quote_token_price_native_currency": "817.665384615385",
+          "base_token_price_quote_token": "0.00000000055437174",
+          "quote_token_price_base_token": "1803843752.87729",
+          "address": "YPdN7yKUMtjKT9XrJaHp8xjsyCnYhZqsDFaAicgp96d",
+          "name": "UG / WBTC",
+          "pool_created_at": "2026-12-08T21:45:16Z",
+          "fdv_usd": "26364.9448252684",
+          "market_cap_usd": null,
+          "price_change_percentage": {
+            "m5": "1.13",
+            "m15": "2.6",
+            "m30": "-0.001",
+            "h1": "-6.89",
+            "h6": "-39.12",
+            "h24": "62.18"
+          },
+          "transactions": {
+            "m5": {
+              "buys": 2,
+              "sells": 0,
+              "buyers": 1,
+              "sellers": 0,
+              "unique_traders": 1
+            },
+            "m15": {
+              "buys": 3,
+              "sells": 1,
+              "buyers": 2,
+              "sellers": 1,
+              "unique_traders": 3
+            },
+            "m30": {
+              "buys": 5,
+              "sells": 2,
+              "buyers": 4,
+              "sellers": 2,
+              "unique_traders": 5
+            },
+            "h1": {
+              "buys": 10,
+              "sells": 5,
+              "buyers": 8,
+              "sellers": 4,
+              "unique_traders": 11
+            },
+            "h6": {
+              "buys": 52,
+              "sells": 26,
+              "buyers": 26,
+              "sellers": 23,
+              "unique_traders": 40
+            },
+            "h24": {
+              "buys": 1666,
+              "sells": 1422,
+              "buyers": 196,
+              "sellers": 199,
+              "unique_traders": 271
+            }
+          },
+          "volume_usd": {
+            "m5": "59.8410817735",
+            "m15": "96.6979154966",
+            "m30": "234.6962572253",
+            "h1": "615.6055015432",
+            "h6": "4447.0494142591",
+            "h24": "63137.3511495711"
+          },
+          "reserve_in_usd": "10780.5527"
+        },
+        "relationships": {
+          "base_token": {
+            "data": {
+              "id": "solana_C9HiugESEPRWyjSSZZsppE3kmgC9RNz6UAi3s5yY3JJf",
+              "type": "token"
+            }
+          },
+          "quote_token": {
+            "data": {
+              "id": "solana_3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh",
+              "type": "token"
+            }
+          },
+          "network": {
+            "data": {
+              "id": "solana",
+              "type": "network"
+            }
+          },
+          "dex": {
+            "data": {
+              "id": "meteora-damm-v2",
+              "type": "dex"
+            }
+          }
+        }
+      },
+      {
+        "id": "solana_8fnQ15RnJeFh7C7eLehLfm4LpsNnbrjYQCzXpP1BmvhK",
+        "type": "pool",
+        "attributes": {
+          "base_token_price_usd": "0.00003500312976",
+          "base_token_price_native_currency": "0.000000608681595621653",
+          "quote_token_price_usd": "57.497073309456195604069059365274257396266315807",
+          "quote_token_price_native_currency": "1.0",
+          "base_token_price_quote_token": "0.0000006086815956",
+          "quote_token_price_base_token": "1642895.08208095",
+          "address": "8fnQ15RnJeFh7C7eLehLfm4LpsNnbrjYQCzXpP1BmvhK",
+          "name": "CSR / SOL",
+          "pool_created_at": "2026-06-29T19:01:10Z",
+          "fdv_usd": "35003.12976",
+          "market_cap_usd": null,
+          "price_change_percentage": {
+            "m5": "0",
+            "m15": "0.298",
+            "m30": "0.418",
+            "h1": "1.02",
+            "h6": "-0.72",
+            "h24": "-1.36"
+          },
+          "transactions": {
+            "m5": {
+              "buys": 1,
+              "sells": 0,
+              "buyers": 1,
+              "sellers": 0,
+              "unique_traders": 1
+            },
+            "m15": {
+              "buys": 13,
+              "sells": 3,
+              "buyers": 7,
+              "sellers": 3,
+              "unique_traders": 7
+            },
+            "m30": {
+              "buys": 22,
+              "sells": 13,
+              "buyers": 12,
+              "sellers": 10,
+              "unique_traders": 18
+            },
+            "h1": {
+              "buys": 56,
+              "sells": 28,
+              "buyers": 17,
+              "sellers": 16,
+              "unique_traders": 23
+            },
+            "h6": {
+              "buys": 611,
+              "sells": 469,
+              "buyers": 47,
+              "sellers": 43,
+              "unique_traders": 59
+            },
+            "h24": {
+              "buys": 941,
+              "sells": 1754,
+              "buyers": 76,
+              "sellers": 71,
+              "unique_traders": 99
+            }
+          },
+          "volume_usd": {
+            "m5": "0.1164038599",
+            "m15": "1.9445777073",
+            "m30": "5.0464112023",
+            "h1": "10.1250744458",
+            "h6": "156.4398565358",
+            "h24": "560.091289175"
+          },
+          "reserve_in_usd": "3222.5811"
+        },
+        "relationships": {
+          "base_token": {
+            "data": {
+              "id": "solana_9xzmB67zWX8PJiGpQFbWuNBXTqyPpu2qV3mxQfhqUREV",
+              "type": "token"
+            }
+          },
+          "quote_token": {
+            "data": {
+              "id": "solana_So11111111111111111111111111111111111111112",
+              "type": "token"
+            }
+          },
+          "network": {
+            "data": {
+              "id": "solana",
+              "type": "network"
+            }
+          },
+          "dex": {
+            "data": {
+              "id": "meteora-damm-v2",
+              "type": "dex"
+            }
+          }
+        }
+      }
+    ]
+  }
+}

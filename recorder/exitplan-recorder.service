@@ -1,0 +1,20 @@
+[Unit]
+Description=Exit Plan recorder (CoinGecko pool snapshots, liquidity events, trades, Jupiter quotes)
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/lechuuu/hackathons/longtail-coingecko/app
+# The key is read by the wrapper into this process's environment only; never in this file.
+ExecStart=/home/lechuuu/hackathons/longtail-coingecko/app/bin/with-cg-key.sh /usr/bin/node recorder/record.ts
+Environment=POOL_EVERY_S=120 DEEP_EVERY_S=360 CG_DAILY_CAP=4000 HOT_MIN=30
+Restart=always
+RestartSec=60
+MemoryMax=256M
+CPUQuota=25%
+Nice=10
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=default.target

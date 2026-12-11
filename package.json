@@ -1,0 +1,12 @@
+{
+  "name": "exit-plan",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "description": "Exit Plan: shows what a long-tail Solana bag would really sell for, and sells it in slices the pool can pay when liquidity starts to leave.",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "record": "bin/with-cg-key.sh node recorder/record.ts",
+    "check-key": "scripts/check-no-key.sh"
+  }
+}

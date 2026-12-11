@@ -1,0 +1,64 @@
+{
+  "request": "GET /onchain/networks/solana/tokens/5moAEe9WVezdNXGVAq5cQg4V8sdoSyBvC6MXpeY4EAZk/info",
+  "status": 200,
+  "body": {
+    "data": {
+      "id": "solana_5moAEe9WVezdNXGVAq5cQg4V8sdoSyBvC6MXpeY4EAZk",
+      "type": "token",
+      "attributes": {
+        "address": "5moAEe9WVezdNXGVAq5cQg4V8sdoSyBvC6MXpeY4EAZk",
+        "name": "Thus",
+        "symbol": "THUS",
+        "decimals": 6,
+        "image_url": "https://assets.geckoterminal.com/s4wtyhbs3m4q1pqwxao34h5wcnn3",
+        "image": {
+          "thumb": "https://assets.geckoterminal.com/bal53od91alqq3letxekawesm48l",
+          "small": "https://assets.geckoterminal.com/584mq6j430wghbsjxrfn4hhxsz9e",
+          "large": "https://assets.geckoterminal.com/s4wtyhbs3m4q1pqwxao34h5wcnn3"
+        },
+        "banner_image_url": null,
+        "coingecko_coin_id": null,
+        "websites": [],
+        "discord_url": null,
+        "farcaster_url": null,
+        "zora_url": null,
+        "telegram_handle": null,
+        "twitter_handle": null,
+        "description": "THUS is a launchpad where every rule of a coin is a theorem in Lean. You state t",
+        "gt_score": 43.688311688311686,
+        "gt_score_details": {
+          "pool": 28.571,
+          "transaction": 32,
+          "creation": 0,
+          "info": 20,
+          "holders": 65
+        },
+        "gt_verified": false,
+        "categories": [],
+        "gt_category_ids": [],
+        "holders": {
+          "count": 321,
+          "distribution_percentage": {
+            "top_10": "40.8458",
+            "11_20": "14.9322",
+            "21_40": "18.1719",
+            "rest": "26.0501"
+          },
+          "last_updated": "2026-12-11T10:16:06Z"
+        },
+        "mint_authority": "no",
+        "freeze_authority": "no",
+        "is_honeypot": "unknown",
+        "is_nsfw": false,
+        "developer_address": "SGvis4P8y1DnB4iSZy4mWjvxV7B5xz5REC2FqwZCZxD",
+        "developer_holding_percentage": "0.0",
+        "launchpad_details": {
+          "graduation_percentage": 100,
+          "completed": true,
+          "completed_at": "2026-12-07T14:32:36.000Z",
+          "migrated_destination_pool_address": "8J9QuufdFm8YQ11JCnG3Vj8KU2xLm7HVUmH5wdSP6yK2"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "request": "GET /swap/v2/order?inputMint=L1NDYkXzdVm5VYNC58SUuZJWKkGfg3RQGaAfxSQQar6&outputMint=EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v&amount=419989953699648&slippageBps=100",
+  "status": 200,
+  "body": {
+    "swapMode": "ExactIn",
+    "inputMint": "L1NDYkXzdVm5VYNC58SUuZJWKkGfg3RQGaAfxSQQar6",
+    "outputMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "inAmount": "419989953699648",
+    "outAmount": "10521159126",
+    "otherAmountThreshold": "10415947535",
+    "slippageBps": 100,
+    "priceImpactPct": "-0.8568979492961575",
+    "priceImpact": -85.68979492961574,
+    "routePlan": [
+      {
+        "percent": 100,
+        "bps": 10000,
+        "usdValue": 10518.485773093173,
+        "swapInfo": {
+          "ammKey": "proVF4pMXVaYqmy4NjniPh4pqKNfMmsihgd4wdkCX3u",
+          "label": "OKX DEX Router",
+          "inputMint": "L1NDYkXzdVm5VYNC58SUuZJWKkGfg3RQGaAfxSQQar6",
+          "outputMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+          "inAmount": "419989953699648",
+          "outAmount": "10521159126"
+        }
+      }
+    ],
+    "feeMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "feeBps": 10,
+    "platformFee": {
+      "feeBps": 10,
+      "feeMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+    },
+    "signatureFeeLamports": 0,
+    "signatureFeePayer": null,
+    "prioritizationFeeLamports": 0,
+    "prioritizationFeePayer": null,
+    "rentFeeLamports": 0,
+    "rentFeePayer": null,
+    "swapType": "aggregator",
+    "router": "okx",
+    "guaranteedPrice": false,
+    "transaction": null,
+    "gasless": false,
+    "jitOptimized": false,
+    "requestId": "01a2649a-1c48-721a-be3d-750f608b7b35",
+    "taker": null,
+    "inUsdValue": 73503.38951369569,
+    "outUsdValue": 10518.485773093173,
+    "swapUsdValue": 10518.485773093173,
+    "mode": "manual",
+    "totalTime": 180
+  }
+}
