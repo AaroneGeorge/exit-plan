@@ -4,9 +4,21 @@
   "private": true,
   "type": "module",
   "description": "Exit Plan: shows what a long-tail Solana bag would really sell for, and sells it in slices the pool can pay when liquidity starts to leave.",
-  "engines": { "node": ">=22.18" },
+  "engines": {
+    "node": ">=22.18"
+  },
   "scripts": {
     "record": "bin/with-cg-key.sh node recorder/record.ts",
-    "check-key": "scripts/check-no-key.sh"
+    "check-key": "scripts/check-no-key.sh",
+    "test": "vitest run",
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.7"
   }
 }

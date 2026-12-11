@@ -11,3 +11,8 @@ spike/raw/
 recorder/data/
 recorder/state/
 *.log
+
+# local run output and counters
+state/
+runs/
+replay-raw/
