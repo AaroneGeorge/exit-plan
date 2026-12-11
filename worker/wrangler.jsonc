@@ -1,7 +1,8 @@
 {
   // Exit Plan on Cloudflare: the built page as static assets, the API in this Worker, and one Durable Object for the
   // per-IP limits, the hard daily CoinGecko cap and the shared Jupiter queue.
-  // Secrets (never in this file): CG_API_KEY (CoinGecko), EXITPLAN_PUSH_TOKEN (agent publishing). Set with
+  // Secrets (never in this file): CG_API_KEY (CoinGecko), EXITPLAN_PUSH_TOKEN (agent publishing), IP_HASH_KEY (keys
+  // the visitor-address hash). Set with
   //   <secret source> | npx wrangler secret put CG_API_KEY
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "exit-plan",
@@ -20,11 +21,15 @@
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Gate"] }],
   // Refresh the two stored example wallets every 20 minutes (and prune old counters).
   "triggers": { "crons": ["*/20 * * * *"] },
-  "secrets": { "required": ["CG_API_KEY", "EXITPLAN_PUSH_TOKEN"] },
+  "secrets": { "required": ["CG_API_KEY", "EXITPLAN_PUSH_TOKEN", "IP_HASH_KEY"] },
   "vars": { "AGENT_WALLET": "HX9msva8jJaJpgNy1iztP19GNZRB3agzTvevrDsRKrid" },
+  // Only the Worker's own JSON console lines are kept (they never hold the key or an address). Invocation logs (request
+  // metadata) and traces (which would describe the outbound CoinGecko request) are off, so no request or response
+  // header can land in Cloudflare's log store; query strings are redacted too.
   "observability": {
     "enabled": true,
-    "logs": { "enabled": true, "head_sampling_rate": 1 },
-    "traces": { "enabled": true, "head_sampling_rate": 0.1 }
+    "redact_query_string": true,
+    "logs": { "enabled": true, "head_sampling_rate": 1, "invocation_logs": false },
+    "traces": { "enabled": false }
   }
 }

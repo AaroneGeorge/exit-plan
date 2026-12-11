@@ -9,7 +9,9 @@ import type { Receipt } from '../types.ts';
 import type { AgentFeed } from './types.ts';
 import { AGENT_WALLET } from './agent-wallet.ts';
 
-const MAX_TICKS = 300;
+/** Kept under the site's limits (api.ts PUSH_MAX_RECEIPTS, PUSH_MAX_BYTES): newest ticks, up to 50 new receipts a push. */
+const MAX_TICKS = 150;
+const MAX_RECEIPTS = 50;
 
 export function publisher(plan: Plan, plan_sha256: string, run: RunDir, mode: AgentFeed['mode'] = 'dry-run') {
   const url = process.env.EXITPLAN_PUBLISH_URL;
@@ -20,7 +22,7 @@ export function publisher(plan: Plan, plan_sha256: string, run: RunDir, mode: Ag
     const ticks = run.ticks();
     const hashes = ticks.flatMap(t => t.actions.map(a => a.receipt_hash)).reverse();
     const receipts: Record<string, Receipt> = {};
-    for (const h of hashes) if (!sent.has(h)) receipts[h] = JSON.parse(readFileSync(`${run.dir}receipts/${h}.json`, 'utf8'));
+    for (const h of hashes.filter(x => !sent.has(x)).slice(0, MAX_RECEIPTS)) receipts[h] = JSON.parse(readFileSync(`${run.dir}receipts/${h}.json`, 'utf8'));
     const feed: AgentFeed = { updated_at: new Date().toISOString(), mode, plan_sha256, plan_sentences: planSentences(plan),
       wallet: plan.wallet, summary: summarize(run), ticks: ticks.slice(-MAX_TICKS), receipts: hashes.slice(0, 200),
       agent_wallet: { address: AGENT_WALLET, status: 'not yet funded' } };

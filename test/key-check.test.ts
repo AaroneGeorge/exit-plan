@@ -49,6 +49,19 @@ describe('key-leak check', () => {
     expect(r.stdout).toContain('config/x.env');
   });
 
+  it('finds a key that was committed and later removed, by commit and path', () => {
+    const dir = tree({ 'notes.txt': `key ${FAKE}\n` });
+    const git = (...a: string[]) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'core.hooksPath=/dev/null', ...a], { cwd: dir });
+    git('commit', '-q', '-m', 'one');
+    rmSync(join(dir, 'notes.txt')); git('add', '-A'); git('commit', '-q', '-m', 'two');
+    const r = run(dir, { CG_KEY: FAKE });
+    rmSync(dir, { recursive: true, force: true });
+    expect(r.status).toBe(1);
+    expect(r.stdout).toContain('git history');
+    expect(r.stdout).toMatch(/^[0-9a-f]{40}:notes\.txt$/m);
+    expect(r.stdout + r.stderr).not.toContain(FAKE);
+  });
+
   it('passes on this repository (full check when a key is available here, structural checks otherwise)', () => {
     const root = new URL('..', import.meta.url).pathname;
     const r = spawnSync('bash', [SCRIPT], { env: { ...process.env, ROOT: root, KEYLESS_OK: '1' }, encoding: 'utf8' });

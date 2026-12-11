@@ -39,7 +39,9 @@ export interface RuleState {
 
 export interface LedgerState { rules: Map<string, RuleState>; paused: string | null; nextTick: number }
 
-const DONE: StepLine['state'][] = ['CONFIRMED', 'SIMULATED', 'PAPER'];
+/** A step in one of these states finished; any other last state pauses the plan (see loadState and Engine.tick). */
+export const DONE_STATES: StepLine['state'][] = ['CONFIRMED', 'SIMULATED', 'PAPER'];
+const DONE = DONE_STATES;
 
 export function loadState(run: RunStore): LedgerState {
   const rules = new Map<string, RuleState>();
@@ -62,10 +64,18 @@ export function loadState(run: RunStore): LedgerState {
     latest.set(l.step_id, l);
   }
   // A step whose outcome is unknown or bad pauses the plan; on chain the chain decides (resolved by the executor).
+  // A live step whose last line is PLANNED means the process stopped between writing the receipt and recording the
+  // send: it may have been sent, so it pauses too. In dry-run and replay nothing can have been sent.
   let paused: string | null = null;
   for (const l of latest.values()) {
-    if (l.state === 'SENT') paused = `step ${l.step_id} was sent and its outcome is not recorded; resolve it from signature ${l.signature} first`;
-    if (l.state === 'EXPIRED' || l.state === 'FAILED') paused = `step ${l.step_id} ended ${l.state}; the plan is paused until a person looks`;
+    if (DONE.includes(l.state)) continue;
+    if (l.state === 'PLANNED') {
+      if (l.mode === 'live') paused = `step ${l.step_id} was planned live but has no recorded outcome; check the wallet's recent transactions for memo ${l.step_id} before resuming`;
+      continue;
+    }
+    paused = l.state === 'SENT'
+      ? `step ${l.step_id} was sent and its outcome is not recorded; resolve it from signature ${l.signature} first`
+      : `step ${l.step_id} ended ${l.state}; the plan is paused until a person looks`;
   }
   const ticks = run.ticks();
   for (const t of ticks) for (const a of t.actions) {

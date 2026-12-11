@@ -49,7 +49,7 @@ export class ReplaySource implements DataSource {
     const { price, meta: priceMeta } = this.priceAt();
     const known = this.t >= Date.parse(fx.reserve_known_from);
     const reserveMeta = this.meta(fx.sources.pool, 'GET /onchain/networks/solana/pools/{pool}', this.t, known
-      ? `fetched ${fx.sources.pool.fetched_at}; stands for this moment because no trade or liquidity event happened after ${fx.reserve_known_from} (full histories checked)`
+      ? `fetched ${fx.sources.pool.fetched_at}; the pool's token amounts are unchanged since ${fx.reserve_known_from} because no trade or liquidity event happened after it (full histories checked), but the USD value is at the prices of that fetch, not of this moment`
       : `unknown at this moment: CoinGecko history has no reserve before ${fx.reserve_known_from}`);
     const countsMeta = this.meta(fx.sources.pool, 'GET /onchain/networks/solana/pools/multi/{addresses}', this.t,
       'not recorded: pool trade counts exist only for polls made at the time');

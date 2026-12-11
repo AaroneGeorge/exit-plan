@@ -4,14 +4,16 @@
 cannot watch it all day.**
 
 **The stop test:** a -20% stop on this bag fills at about -S%; before any drop, the whole bag already sells at -G%.
-A real example from 11 Dec 2026: 100,000,000 MER is shown at $5,042 by CoinGecko and quotes 4,273 USDC on Jupiter, a
-15% gap, so a -20% stop on it fills near -32%. A LINDY bag worth about $75,000 at the CoinGecko price quotes about
-10,500 USDC: an 86% gap.
+The gap G is 1 - (Jupiter quote for selling the whole bag ÷ the value CoinGecko shows). Measured 11 Dec 2026 between
+10:11 and 10:25 UTC: 100,000,000 MER was shown at $5,042 by CoinGecko and quoted 4,273 USDC on Jupiter, a 15% gap, so
+a -20% stop on it fills near -32%; a LINDY bag worth about $75,000 at the CoinGecko price quoted 10,521 USDC, an 86%
+gap. The gap moves: the same MER bag measured at 14:36 UTC the same day was 38.4% under (receipt below), and the
+site always shows the gap at the moment you look.
 
 **Live:** https://exit-plan.exitplan.workers.dev (paste any Solana wallet; the agent page replays a real liquidity pull)
 
 ```
-git clone <repo> exit-plan && cd exit-plan && npm ci  # Node 22
+git clone <repo> exit-plan && cd exit-plan && npm ci  # Node 22.18 or newer
 npm run replay                                      # no keys: replays recorded real data at http://localhost:8787
 cp .env.example .env                                # paste your CoinGecko key into CG_API_KEY
 npm run dev                                         # paste any Solana wallet: paid, shown, real exit, stop test
@@ -20,7 +22,9 @@ npm run dry-run -- --wallet <address> --mint <mint> # prints "would sell ..." or
 
 `npm run replay` needs no key and no network for the replay itself: it runs the agent over a recorded, real
 CoinGecko capture of a pool on 10 Dec 2026 where a liquidity provider took $38,130 out in one transaction, then
-serves the site with that replay on the agent page. `npm test` runs the unit tests (60), including the key-leak check.
+serves the site with that replay on the agent page. `npm test` runs the unit tests (77), including the key-leak check.
+Node 22.18 or newer is required: the code is TypeScript run directly by Node's type stripping, with no build step
+(`.npmrc` sets `engine-strict`, so `npm ci` stops on an older Node).
 
 ![The headline view for a MER holder](qa/desktop-home-mer.png)
 
@@ -91,7 +95,11 @@ plan the affected rule says "unavailable on this key" instead of silently switch
   requests from Cloudflare (tested: 403 or 429 from four of them); the receipt labels which source was used.
 - **Signing:** not in this build. The agent has its own wallet, `HX9msva8jJaJpgNy1iztP19GNZRB3agzTvevrDsRKrid`,
   shown on the agent page as "not yet funded". Live selling (signed Jupiter swap, the receipt hash in a memo,
-  settlement read back over RPC) plugs into the same executor interface the dry-run executor uses.
+  settlement read back over RPC) plugs into the same executor interface the dry-run executor uses. Every executor
+  runs the same pre-send check first (`preflight` in `src/engine/executors.ts`): it refuses if the decision's oldest
+  input is over 90 seconds old at sending time, or if the route rebuilt at sending time guarantees less than the
+  receipt's minimum. A step that does not finish (sent without a recorded result, expired, failed, refused, or an
+  executor error) pauses the plan at once and after a restart, so no second step is sent until a person looks.
 
 ## How this differs from Mayday and mark-to-exit
 
@@ -111,8 +119,8 @@ and a hash on every receipt, recomputed in your browser. We do not compare on sp
 ## Limits
 
 - **It will not beat a one-slot liquidity pull.** Measured on 11 Dec: trades reached CoinGecko within 0 to 3 seconds
-  of the chain; pool figures are cached for up to 30 seconds; the agent polls pool data every 30 seconds and
-  liquidity events every 60. It is for slow bleeds, staged LP removals and forgotten bags.
+  of the chain; pool figures are cached for up to 30 seconds; the agent reads pool data and liquidity events once per
+  tick, every 30 seconds by default (`--every`). It is for slow bleeds, staged LP removals and forgotten bags.
 - **PumpSwap pools from pump.fun have burned LP**, so they show no liquidity events and the LP rule does not apply
   there. CoinGecko reports liquidity events on Meteora DAMM v2 and PumpSwap only; other DEXes read "not available".
 - **Custody:** the demo agent uses a dedicated hot wallet that holds only the demo bag and about 0.02 SOL. Worst case
@@ -125,13 +133,20 @@ and a hash on every receipt, recomputed in your browser. We do not compare on sp
   a nominal 10 ms on the free plan. All requests completed; under heavy load some could be cut off, and the page
   then shows an error for that check.
 
-What ran where:
+What ran where, exactly. No unattended agent loop is running yet; these are all the agent runs on record.
 
-| Rule | Live (dry-run, real data) | Replay (recorded real data) | Signed on mainnet |
+- **Dry-run on live data, 11 Dec 2026, 14:06-14:07 UTC:** the LINDY bag in wallet GELC1…FghS, 2 ticks 30 s apart.
+  Receipt `18f11550d42a6284…` (kept in the local run folder, not published).
+- **Dry-run on live data, 11 Dec 2026, 14:36-14:37 UTC:** the MER bag in wallet ArTb…YnMX, 2 ticks 30 s apart,
+  published to the site. Receipt
+  [`0ed5e803f2b2392f…`](https://exit-plan.exitplan.workers.dev/r/0ed5e803f2b2392f79e11fc1ad81304f7318d71e2434467397fc72bd4a14abe5).
+- **Replay of recorded real data** (NEURABRAIN pool, 10 Dec 2026 09:40-10:50 UTC): 142 ticks, `npm run replay`.
+
+| Rule | Dry-run, live data (the 4 ticks above) | Replay | Signed on mainnet |
 |---|---|---|---|
-| LP pull | evaluated every tick; not fired on the example pools so far | fired at 09:51:00Z, 13 s after a $38,130 removal (51.04% of the reserve) | not yet |
-| Crowd exit | evaluated every tick; not fired so far | evaluated; not fired | not yet |
-| Gap alert | fired on the LINDY and MER example bags (86% and 40% gaps) | not priced (no recorded quote) | not applicable (alert only) |
+| LP pull | evaluated 4 times; not fired (no liquidity removed in the last 60 min on either pool) | fired at 09:51:00Z, 13 s after a $38,130 removal (51.04% of the reserve); the sale is "not priced" | not yet |
+| Crowd exit | evaluated 4 times; not fired (sellers per buyer 0.2 on LINDY, 0.48 on MER) | not evaluated (trade counts were not recorded) | not yet |
+| Gap alert | fired once per run: LINDY 85.98% under, MER 38.42% under; the second tick of each run was inside the cooldown | not priced (no recorded quote) | not applicable (alert only) |
 
 ## Hosting and the daily call cap
 
@@ -139,14 +154,23 @@ The live site is one Cloudflare Worker (`worker/`) on the free plan: the built p
 (`src/web/api.ts`, the same code `npm run dev` runs locally), and one SQLite-backed Durable Object that holds:
 
 - **A hard daily cap on CoinGecko calls: 3,000 a day** (UTC). Visitors can use 2,400; the rest is kept for refreshing
-  the stored examples. Before a request runs it reserves its worst-case number of calls (wallet 6, bag 4, check 6),
-  atomically in the Durable Object, and gives back what it did not use. Past the cap, a wallet lookup shows the
-  last stored example and says why.
-- **Per-visitor limits** (by a salted daily hash of the IP; the address itself is never stored): wallet lookups 8 per
-  10 minutes and 40 a day, quotes 90 and 600, bag details 16 and 80, checks 4 and 20.
+  the stored examples. Before a request runs it reserves its true worst-case number of calls, every call retried
+  twice (wallet 12, bag 6, check 9), atomically in the Durable Object, and gives back what it did not use, to the same
+  day it was taken from. Past the cap, a wallet lookup shows the last stored example and says why. A lookup that runs
+  out of its own reservation (CoinGecko failing repeatedly) says that instead.
+- **A site-wide limit per 10 minutes:** visitors together may use 300 CoinGecko calls in any 10-minute window, so a
+  burst from many addresses cannot spend the day in minutes.
+- **Per-visitor limits:** wallet lookups 8 per 10 minutes and 40 a day, quotes 15 and 100, bag details 16 and 80,
+  checks 4 and 20. A visitor is an IPv4 address, or an IPv6 /64 network (rotating addresses inside one /64 does not
+  reset the limits). Only an HMAC of the address, keyed by a Worker secret and the day, is stored; the address itself
+  is never stored, and the stored value cannot be reversed without the secret.
 - **One queue for Jupiter**: calls are spaced 2.2 s apart across all visitors (Jupiter's keyless limit), and a
   request that would wait more than 45 s is refused rather than held.
-- **A cache:** results are kept 60 seconds; the two example wallets are refreshed every 20 minutes by a cron trigger.
+- **A cache:** results are kept 60 seconds; a cron trigger every 20 minutes refreshes one of the two example wallets
+  in turn (so each is at most 40 minutes old). A check reuses the wallet lookup's balances when they are under a
+  minute old.
+- **Logs:** only the Worker's own JSON lines are kept (no key, no address). Cloudflare's invocation logs and traces
+  are off and query strings are redacted, so no request or response header is stored.
 
 The key is a Worker secret. Deploy (needs a Cloudflare API token in the environment):
 
@@ -155,20 +179,22 @@ The key is a Worker secret. Deploy (needs a Cloudflare API token in the environm
 npm run deploy        # builds the page, runs the key-leak check, then wrangler deploy
 ```
 
-Secrets are set once with `npx wrangler secret put CG_API_KEY` (and `EXITPLAN_PUSH_TOKEN` if the agent publishes its
-ticks to the site), from the `worker/` folder.
+Secrets are set once from the `worker/` folder with `npx wrangler secret put CG_API_KEY`, `IP_HASH_KEY` (any long
+random string) and `EXITPLAN_PUSH_TOKEN` (used when the agent publishes its ticks to the site).
 
 The agent can publish its tick summary and receipts to the site: set `EXITPLAN_PUBLISH_URL` and
 `EXITPLAN_PUSH_TOKEN`, then `npm run agent:dry-run -- --plan plan.json`. The site stores a receipt only under its own
-hash.
+hash, at most 50 receipts per push and 1 MB per body.
 
 ## Key safety
 
 - `.env` is git-ignored; `.env.example` holds names only.
-- `scripts/check-no-key.sh` fails if the key's value appears in any tracked or staged file, the built page, the Worker
-  bundle, or local data (recorder output, raw captures, runs, fixtures), and if the built page mentions the CoinGecko
-  API host or key header at all. It prints file names only. It runs as a unit test (`test/key-check.test.ts`, which
-  also plants a fake key to prove it catches one), as the git pre-commit hook, and before every deploy.
+- `scripts/check-no-key.sh` fails if the key's value appears in any tracked or staged file, any commit in the git
+  history, the built page, the Worker bundle, or local data (recorder output, raw captures, runs, fixtures), and if the
+  built page mentions the CoinGecko API host or key header at all. It prints file names (and commit:path) only, and
+  hands the key to grep through a private file, never on a command line. It runs as a unit test
+  (`test/key-check.test.ts`, which plants a fake key, including one committed and then removed), as the git
+  pre-commit hook (tracked in `.githooks/`, switched on by `npm ci`), and before every deploy.
 - The recorder and the fixture builder strip request headers; receipts hold the request path and a hash of the
   response body, never a header.
 

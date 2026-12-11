@@ -15,7 +15,7 @@ import { metaOf } from '../engine/sources.ts';
 import type { CallCounter } from '../lib/budget.ts';
 import type { TriggerResult } from '../types.ts';
 import { BALANCES_ENDPOINT } from './lookup.ts';
-import type { CheckResult, RuleView, SourceRef } from './types.ts';
+import type { CheckResult, RuleView, SourceRef, WalletResult } from './types.ts';
 import thresholds from '../../config/thresholds.json' with { type: 'json' };
 
 type ThresholdFile = { price_tolerance_pct: { default: number; by_pool: Record<string, { pct: number }> } };
@@ -30,13 +30,19 @@ class PageSource implements DataSource {
   private live: LiveSource;
   private counter: CallCounter;
   private own = 0;
-  constructor(counter: CallCounter) { this.counter = counter; this.live = new LiveSource('dry-run', counter); }
+  private cached?: CachedBalance;
+  constructor(counter: CallCounter, cached?: CachedBalance) { this.counter = counter; this.cached = cached; this.live = new LiveSource('dry-run', counter); }
   now() { return new Date(); }
   calls() { const c = this.live.calls(); return { ...c, coingecko: c.coingecko + this.own }; }
   pools(a: string[]) { return this.live.pools(a); }
   events(p: string, d: string | null) { return this.live.events(p, d); }
   quote(m: string, a: bigint, t: string) { return this.live.quote(m, a, t); }
   async balance(wallet: string, mint: string): Promise<Res<{ bal: BalanceView }>> {
+    if (this.cached) {
+      // The wallet lookup's own balances response, under a minute old: same endpoint, same body hash, no second call.
+      const env = { ...this.cached.meta, note: 'balance from CoinGecko wallet balances, read by the wallet lookup moments before (the hosted page reads no Solana RPC)' };
+      return { ok: true, bal: { amount_raw: BigInt(this.cached.amount_raw), decimals: this.cached.decimals, env } };
+    }
     const r = await cgFetch(`/onchain/wallets/${wallet}/balances?networks=solana`, BALANCES_ENDPOINT, WalletBalances,
       { counter: { take: t => { this.counter.take(t); this.own++; }, used: () => this.own, byTag: () => ({}) }, tag: 'page-check' });
     if (!r.ok) return r;
@@ -61,12 +67,15 @@ function sourcesOf(r: TriggerResult): SourceRef[] {
   return out;
 }
 
-export async function checkBag(a: { wallet: string; mint: string; pool: string; symbol?: string; counter: CallCounter }): Promise<CheckResult> {
+/** A balance the wallet lookup already read (WalletResult.balances_meta and the row), reused when it is fresh. */
+export interface CachedBalance { amount_raw: string; decimals: number; meta: NonNullable<WalletResult['balances_meta']> }
+
+export async function checkBag(a: { wallet: string; mint: string; pool: string; symbol?: string; counter: CallCounter; cached?: CachedBalance }): Promise<CheckResult> {
   const plan = makePlan({ wallet: a.wallet, mint: a.mint, pool: a.pool, name: 'check', note: 'made on the Exit Plan page' });
   const text = planText(plan);
   const sha = sha256Hex(text);
   const run = new MemoryRun();
-  const source = new PageSource(a.counter);
+  const source = new PageSource(a.counter, a.cached);
   const seen = new Map<string, TriggerResult>();
   const engine = new Engine({ plan, plan_sha256: sha, plan_tag: 'check', source, executor: dryRunExecutor(), run,
     tolerancePct: tolerance, onRule: r => seen.set(r.rule_id, r) });
@@ -85,7 +94,9 @@ export async function checkBag(a: { wallet: string; mint: string; pool: string; 
   const sell = tick.actions.find(x => x.action === 'sell');
   const skip = tick.actions.find(x => x.action === 'skip');
   const alert = tick.actions.find(x => x.action === 'alert');
+  const refused = sell && !sell.summary.startsWith('SIMULATED') ? run.steps().filter(l => l.step_id === sell.step_id).at(-1) : undefined;
   if (tick.outcome === 'SKIPPED') verdict = { kind: 'skipped', sentence: `Skipped: ${tick.skip_reason}.` };
+  else if (refused) verdict = { kind: 'skipped', sentence: `A rule fired, but the pre-send check refused the sale: ${refused.note ?? refused.state}` };
   else if (sell) {
     const r = run.receipts.get(sell.receipt_hash)!;
     const bal = BigInt(r.inputs.find(i => i.name === 'wallet_balance_raw')?.value as string ?? '0');

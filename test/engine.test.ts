@@ -2,7 +2,8 @@ import { describe, expect, it, beforeEach } from 'vitest';
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { Engine, type Executor } from '../src/engine/tick.ts';
+import { Engine, type Executor, type StepOrder } from '../src/engine/tick.ts';
+import { dryRunExecutor, preflight } from '../src/engine/executors.ts';
 import { RunDir, loadState, receiptHash, summarize, memoText } from '../src/engine/ledger.ts';
 import { makePlan, planText, type Plan } from '../src/engine/plan.ts';
 import { sha256Hex, canonicalJson } from '../src/lib/hash.ts';
@@ -56,10 +57,10 @@ class FakeSource implements DataSource {
 
 const sim: Executor = { kind: 'dry-run', async execute(o) { return { state: 'SIMULATED', note: `sim ${o.step_id}` }; } };
 
-function setup(plan: Plan, src = new FakeSource(), dir = mkdtempSync(join(tmpdir(), 'exitplan-'))) {
+function setup(plan: Plan, src = new FakeSource(), dir = mkdtempSync(join(tmpdir(), 'exitplan-')), executor: Executor = sim) {
   const text = planText(plan);
   const run = new RunDir(dir);
-  const mk = () => new Engine({ plan, plan_sha256: sha256Hex(text), plan_tag: 'demo', source: src, executor: sim, run, tolerancePct: () => 15 });
+  const mk = () => new Engine({ plan, plan_sha256: sha256Hex(text), plan_tag: 'demo', source: src, executor, run, tolerancePct: () => 15 });
   return { src, run, engine: mk(), mk, dir };
 }
 const presets = () => makePlan({ wallet: WALLET, mint: MINT, pool: POOL });
@@ -204,5 +205,74 @@ describe('ledger', () => {
     writeFileSync(join(dir, 'lock'), '999999999');         // no such process
     expect(() => run.lock()).not.toThrow();
     run.unlock();
+  });
+});
+
+describe('a step that does not finish stops the plan (no second send)', () => {
+  /** Runs a quiet tick, then a 45% liquidity removal so lp-pull sells; returns that tick. */
+  async function sellOnce(executor: Executor) {
+    const ctx = setup(presets(), new FakeSource(), undefined, executor);
+    await ctx.engine.tick();
+    ctx.src.t += 30_000; ctx.src.removeLiquidity(900, 'ev-1');
+    return { ...ctx, t1: await ctx.engine.tick() };
+  }
+
+  for (const state of ['SENT', 'EXPIRED', 'FAILED', 'REFUSED'] as const) {
+    it(`${state}: paused in this process, the next tick skips, and a restart stays paused`, async () => {
+      const { t1, engine, src, run, mk } = await sellOnce({ kind: 'live', async execute() { return { state, note: `went ${state}`, signature: 'sig1' }; } });
+      expect(t1.actions[0].summary).toMatch(new RegExp(`^${state}`));
+      expect(engine.state.paused).toMatch(state === 'SENT' ? /sent/ : new RegExp(state));
+      src.t += 10 * 60_000; src.removeLiquidity(500, 'ev-2');
+      const t2 = await engine.tick();
+      expect(t2.outcome).toBe('SKIPPED'); expect(t2.skip_reason).toMatch(/paused/); expect(t2.actions).toHaveLength(0);
+      expect(loadState(run).paused).not.toBeNull();
+      expect((await mk().tick()).skip_reason).toMatch(/paused/);
+    });
+  }
+
+  it('an executor that throws is recorded as FAILED and pauses the plan', async () => {
+    const { t1, engine, run } = await sellOnce({ kind: 'live', async execute() { throw new Error('rpc timeout'); } });
+    expect(t1.actions[0].summary).toMatch(/^FAILED/);
+    expect(engine.state.paused).toMatch(/rpc timeout/);
+    expect(run.steps().at(-1)).toMatchObject({ state: 'FAILED', note: expect.stringContaining('rpc timeout') });
+  });
+
+  it('a live step whose last line is PLANNED pauses on restart; a dry-run one does not', () => {
+    const live = setup(presets());
+    live.run.appendStep({ at: 't', step_id: 'demo:lp-pull:1', rule_id: 'lp-pull', state: 'PLANNED', mode: 'live', amount_raw: '5' });
+    expect(loadState(live.run).paused).toMatch(/planned live but has no recorded outcome/);
+    const dry = setup(presets());
+    dry.run.appendStep({ at: 't', step_id: 'demo:lp-pull:1', rule_id: 'lp-pull', state: 'PLANNED', mode: 'dry-run', amount_raw: '5' });
+    expect(loadState(dry.run).paused).toBeNull();
+  });
+});
+
+describe('executor pre-send check', () => {
+  const order = (over: Partial<StepOrder> = {}): StepOrder => ({ step_id: 'demo:lp-pull:1', rule_id: 'lp-pull', mint: MINT, decimals: 6,
+    wallet: WALLET, amount_raw: 1_000_000n, min_out_raw: 5_000_000n, receipt_hash: 'h'.repeat(64), memo: 'm', oldest_as_of: new Date(T0).toISOString(), ...over });
+
+  it('passes fresh inputs and a rebuilt route at or above the minimum', () => {
+    expect(preflight(order(), new Date(T0 + 30_000)).ok).toBe(true);
+    expect(preflight(order(), new Date(T0 + 30_000), 5_000_000n).ok).toBe(true);
+  });
+  it('refuses inputs older than 90 s at sending time', () => {
+    const p = preflight(order(), new Date(T0 + 91_000));
+    expect(p.ok).toBe(false); if (!p.ok) expect(p.reason).toMatch(/91 s old/);
+  });
+  it('refuses a rebuilt route that guarantees less than the receipt', () => {
+    const p = preflight(order(), new Date(T0 + 10_000), 4_999_999n);
+    expect(p.ok).toBe(false); if (!p.ok) expect(p.reason).toMatch(/below the receipt's minimum/);
+  });
+  it('the engine passes the oldest input time, and a dry-run executor running late refuses and pauses', async () => {
+    let seen: StepOrder | null = null;
+    const late = dryRunExecutor(() => new Date(Date.parse(seen!.oldest_as_of) + 120_000));
+    const spy: Executor = { kind: 'dry-run', async execute(o) { seen = o; return late.execute(o); } };
+    const ctx = setup(presets(), new FakeSource(), undefined, spy);
+    await ctx.engine.tick();
+    ctx.src.t += 30_000; ctx.src.staleS = 20; ctx.src.removeLiquidity(900, 'ev-1');
+    const t1 = await ctx.engine.tick();
+    expect(seen!.oldest_as_of).toBe(new Date(ctx.src.t - 20_000).toISOString());
+    expect(t1.actions[0].summary).toMatch(/^REFUSED/);
+    expect(ctx.engine.state.paused).toMatch(/120 s old/);
   });
 });

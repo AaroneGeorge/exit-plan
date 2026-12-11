@@ -80,7 +80,7 @@ export async function renderReceipt(root: HTMLElement, hash: string): Promise<vo
     h('section', { class: `hashcheck ${match ? 'ok' : 'bad'}` },
       h('div', null, h('p', { class: 'tile-label' }, 'Receipt hash: sha256 of its canonical JSON'), h('p', { class: 'mono hash' }, hash)),
       h('div', null, h('p', { class: 'tile-label' }, 'Recomputed in your browser just now'), h('p', { class: 'mono hash' }, recomputed)),
-      h('p', { class: 'verdict-line' }, icon(match ? 'check' : 'x'), match ? ' Match: this receipt is exactly what was hashed before any action was taken.' : ' Mismatch: this receipt was changed after it was hashed.'),
+      h('p', { class: 'verdict-line' }, icon(match ? 'check' : 'x'), match ? ' Match: this receipt is exactly the content that was hashed. The hash proves what it says, not when it was written; a live sale\u2019s on-chain memo pins it in time.' : ' Mismatch: this receipt was changed after it was hashed.'),
       r.step_id ? h('p', { class: 'small' }, 'A live sale carries this in its on-chain memo: ', h('code', null, `exitplan:v1 ${r.step_id} ${hash.slice(0, 32)}`)) : ''),
     three,
     h('h2', null, 'Inputs'), inputs,

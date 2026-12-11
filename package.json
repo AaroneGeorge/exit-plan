@@ -10,6 +10,7 @@
   "scripts": {
     "record": "bin/with-cg-key.sh node recorder/record.ts",
     "check-key": "scripts/check-no-key.sh",
+    "prepare": "git config core.hooksPath .githooks 2>/dev/null || true",
     "test": "vitest run",
     "typecheck": "tsc -p . && tsc -p web",
     "check-plan": "node src/cli.ts check-plan",

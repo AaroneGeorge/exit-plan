@@ -44,3 +44,18 @@
   site stores a receipt only under its own hash. Not started as a long-running job.
 - 2026-12-11 19:40: CoinGecko calls used by this work: about 45 today (site tests 17 on the Worker, local tests and two
   published dry-run ticks the rest).
+- 2026-12-11 20:15: review fixes, redeployed. Safety: a step that does not finish (SENT, EXPIRED, FAILED, REFUSED, or an
+  executor error) pauses the plan in the running process, not only after a restart; a live step whose last line is
+  PLANNED pauses on restart; executors run `preflight` (oldest input over 90 s at sending time, or a rebuilt route
+  below the receipt's minimum, refuses). Abuse: IPv6 visitors keyed by /64, quotes 15 per 10 min, site-wide 300
+  CoinGecko calls per 10 min, true worst-case reservations (wallet 12, bag 6, check 9) refunded to the day and window
+  they came from, bag cache keyed by the shown value, pushes capped at 50 receipts and 1 MB, IP hash is an HMAC keyed
+  by the Worker secret IP_HASH_KEY. CPU: the cron refreshes one example per run (alternating); a check reuses the
+  wallet lookup's balances when under 60 s old (live: 2 CoinGecko calls instead of 3). Cloudflare invocation logs and
+  traces off, query strings redacted (checked on the deployed settings). Key check also scans every commit in git
+  history; pre-commit hook tracked in `.githooks/` (`npm ci` switches it on); `.npmrc` engine-strict for Node 22.18.
+- 2026-12-11 20:15: README "what ran where" now lists only recorded runs: dry-run LINDY 14:06 UTC (gap alert 85.98%,
+  receipt 18f11550, local) and MER 14:36 UTC (gap alert 38.42%, receipt 0ed5e803, on the site); LP pull and crowd exit
+  evaluated 4 times, not fired. The 15% MER figure is dated (spike run, 10:11-10:25 UTC). Replay reserve note now says
+  token amounts unchanged, USD value at 11 Dec prices (replay receipt hashes changed; first LP-pull receipt c0cfad41).
+  77 tests pass. CoinGecko calls today by this work: about 60.

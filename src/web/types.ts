@@ -27,6 +27,8 @@ export interface Row {
 }
 
 export interface WalletResult {
+  /** The balances response's envelope fields (no body), so a check within a minute can reuse the balance with its provenance. */
+  balances_meta?: { source: Source; endpoint: string; request: string; fetched_at: string; as_of: string; body_sha256: string; status: number };
   wallet: string;
   fetched_at: string;
   rows: Row[];

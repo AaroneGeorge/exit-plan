@@ -102,7 +102,8 @@ export interface Receipt {
   };
 }
 
-export type StepState = 'PLANNED' | 'SENT' | 'CONFIRMED' | 'EXPIRED' | 'FAILED' | 'SIMULATED' | 'PAPER';
+/** REFUSED: the executor's own pre-send check said no (stale inputs, a worse rebuilt route); nothing was sent. */
+export type StepState = 'PLANNED' | 'SENT' | 'CONFIRMED' | 'EXPIRED' | 'FAILED' | 'REFUSED' | 'SIMULATED' | 'PAPER';
 
 /** One line of the append-only JSONL step ledger (spec 5d). */
 export interface StepLine {

@@ -6,13 +6,15 @@ import { isSell, type Bag, type Plan, type Rule } from './plan.ts';
 import { exitGap, input, lpRemoved, sellPressure, type CountsPoll } from './triggers.ts';
 import { checkAges, checkAgreement, checkFetches, checkMint, priceAgreement, type Agreement } from './gate.ts';
 import { pctOf, sizeStep, toTokens, USDC_DECIMALS, type SliceQuote } from './sizing.ts';
-import { loadState, memoText, type LedgerState, type RuleState, type RunStore } from './store.ts';
+import { DONE_STATES, loadState, memoText, type LedgerState, type RuleState, type RunStore } from './store.ts';
 import { priceOf, type BalanceView, type DataSource, type EventsRes, type Meta, type PoolView } from './sources.ts';
 import type { WindowKey } from '../lib/schemas.ts';
 
 export interface StepOrder {
   step_id: string; rule_id: string; mint: string; decimals: number; wallet: string;
   amount_raw: bigint; min_out_raw: bigint; receipt_hash: string; memo: string;
+  /** The oldest as_of among the inputs behind this decision; an executor refuses to send once it is too old (preflight). */
+  oldest_as_of: string;
 }
 export interface Executor {
   readonly kind: 'dry-run' | 'paper' | 'live';
@@ -121,6 +123,7 @@ export class Engine {
       if (c.dumpAll?.ok) ages.push({ name: 'armed-amount quote', as_of: c.dumpAll.env.as_of });
       const a = checkAges(decided, ages);
       if (!a.ok) return finish(a.reason);
+      c.oldest_as_of = ages.reduce((m, x) => (Date.parse(x.as_of) < Date.parse(m) ? x.as_of : m), ages[0].as_of);
       const m = checkMint({ mint: c.bag.mint, pool: c.bag.pool, base_mint: c.pool.base_mint, quote_mint: c.pool.quote_mint, balance_raw: c.bal.amount_raw });
       if (!m.ok) return finish(m.reason);
       c.agreement = priceAgreement(c.price, c.probe.ok ? { tokens: toTokens(c.probeAmt, c.decimals), out_usdc: toTokens(c.probe.out_raw, USDC_DECIMALS), env: c.probe.env }
@@ -191,16 +194,33 @@ export class Engine {
         for (const id of res.event_ids ?? []) s.consumed.add(id);
         if (rule.when.type === 'lp_removed' && res.event_ids?.length) s.open_episode = true;
         const memo = memoText(stepId, hash);
-        const ex = await this.o.executor.execute({ step_id: stepId, rule_id: rule.id, mint: c.bag.mint, decimals: c.decimals, wallet: plan.wallet,
-          amount_raw: size.amount_raw, min_out_raw: size.min_out_raw, receipt_hash: hash, memo });
+        const oldest = [c.oldest_as_of ?? decided.toISOString(), size.quote.as_of].reduce((m, x) => (Date.parse(x) < Date.parse(m) ? x : m));
+        let ex: Awaited<ReturnType<Executor['execute']>>;
+        try {
+          ex = await this.o.executor.execute({ step_id: stepId, rule_id: rule.id, mint: c.bag.mint, decimals: c.decimals, wallet: plan.wallet,
+            amount_raw: size.amount_raw, min_out_raw: size.min_out_raw, receipt_hash: hash, memo, oldest_as_of: oldest });
+        } catch (e) {
+          // An executor that throws may or may not have sent: record it as FAILED, which pauses the plan below.
+          ex = { state: 'FAILED', note: `the executor stopped with an error: ${e instanceof Error ? e.message : String(e)}` };
+        }
         run.appendStep({ at: source.now().toISOString(), step_id: stepId, rule_id: rule.id, state: ex.state, mode: source.mode, receipt_hash: hash,
           amount_raw: size.amount_raw.toString(), note: ex.note, ...(ex.signature ? { signature: ex.signature } : {}) });
-        if (['SIMULATED', 'PAPER', 'CONFIRMED'].includes(ex.state)) s.sold_raw += size.amount_raw;
+        const done = DONE_STATES.includes(ex.state);
+        if (done) s.sold_raw += size.amount_raw;
         soldThisTick = true;
         line.actions.push({ rule_id: rule.id, action: 'sell', step_id: stepId, receipt_hash: hash,
           summary: `${ex.state} ${stepId}: ${size.pct}% slice, min ${r2(size.worst_usdc)} USDC` });
         this.print(`  -> ${ex.note}`);
         this.print(`     receipt ${hash}; memo ${memo}`);
+        if (!done) {
+          // Anything but a finished step (sent without a result, expired, failed, refused, thrown) stops the plan in
+          // this process too, not only after a restart: no further step may be sent until a person looks.
+          this.st.paused = ex.state === 'SENT'
+            ? `step ${stepId} was sent and its outcome is not recorded; resolve it from signature ${ex.signature ?? '(none)'} first`
+            : `step ${stepId} ended ${ex.state}: ${ex.note}; the plan is paused until a person looks`;
+          this.print(`  PAUSED: ${this.st.paused}`);
+          return finish();
+        }
       }
     }
     return finish();
@@ -264,4 +284,5 @@ export class Engine {
 interface BagCtx {
   bag: Bag; pool: PoolView; bal: BalanceView; ev: EventsRes | null; price: number | null;
   armed: bigint; decimals: number; probeAmt: bigint; probe: SliceQuote; dumpAll: SliceQuote | null; agreement?: Agreement;
+  oldest_as_of?: string;
 }

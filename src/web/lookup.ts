@@ -83,6 +83,9 @@ export async function lookupWallet(wallet: string, opts: FetchOpts = {}): Promis
         : `${plural(notAnalysed, 'more holding')} not analysed; ${noPrice} of them ${noPrice === 1 ? 'has' : 'have'} no CoinGecko price`);
   }
   if (excluded > 0) parts.push(`${plural(excluded, 'SOL or stablecoin holding')} left out`);
-  return { wallet, fetched_at: b.env.fetched_at, rows, pnl_pages: pages,
+  const { value: _v, ...balancesMeta } = b.env;
+  return { wallet, fetched_at: b.env.fetched_at, balances_meta: { source: balancesMeta.source, endpoint: balancesMeta.endpoint,
+    request: balancesMeta.request, fetched_at: balancesMeta.fetched_at, as_of: balancesMeta.as_of, body_sha256: balancesMeta.body_sha256, status: balancesMeta.status },
+    rows, pnl_pages: pages,
     rest: { not_analysed: notAnalysed, no_price: noPrice, excluded_stables: excluded, sentence: parts.length ? `${parts.join('; ')}.` : '' } };
 }

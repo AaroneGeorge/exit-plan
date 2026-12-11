@@ -53,7 +53,7 @@ export function renderHome(root: HTMLElement, status: SiteStatus | null): void {
         h('dt', null, 'Jupiter quote, whole bag'), h('dd', null, '$4,273'),
         h('dt', null, 'Gap today'), h('dd', { class: 'loss' }, `${MINUS}15%`),
         h('dt', null, 'Stop fills near'), h('dd', { class: 'loss strong' }, `${MINUS}32%`)),
-      h('p', { class: 'fine' }, 'A real MER bag on 11 Dec. Fill at the stop ≈ 1 − 0.8 × (quote ÷ shown) [Ours, estimate].')));
+      h('p', { class: 'fine' }, 'A real MER bag, measured 11 Dec 2026 about 10:20 UTC: gap = 1 − Jupiter quote for the whole bag ÷ CoinGecko value. Fill at the stop ≈ 1 − 0.8 × (quote ÷ shown) [Ours, estimate]. A wallet you check below is measured now, so its numbers differ.')));
 
   root.replaceChildren(hero, results);
   const w = params.get('w');

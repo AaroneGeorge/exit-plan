@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Key-leak check before every commit (scripts/check-no-key.sh). With the key available (CG_KEY, CG_API_KEY, .env or the
+# secret store) it checks the key's value everywhere; without one it runs the structural checks only.
+KEYLESS_OK=1 exec "$(git rev-parse --show-toplevel)/scripts/check-no-key.sh"

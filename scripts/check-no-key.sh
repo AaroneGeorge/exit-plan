@@ -3,7 +3,8 @@
 #  1. Without the key: the built page (web/dist) must never talk to CoinGecko directly or mention its key header, and
 #     no tracked file may hold a CoinGecko-style key assignment.
 #  2. With the key (CG_KEY, CG_API_KEY, .env, or this server's secret store): its value must not appear in any tracked or
-#     staged file, the built page, the Worker bundle, or local data (recorder, replay-raw, state, runs, fixtures, config).
+#     staged file, the built page, the Worker bundle, local data (recorder, replay-raw, state, runs, fixtures, config),
+#     or any commit in the git history.
 # Prints only file names, never the key.
 #   scripts/check-no-key.sh            fails if the key is not available
 #   KEYLESS_OK=1 scripts/check-no-key.sh   runs part 1 only when no key is available (judges without a key)
@@ -29,8 +30,17 @@ if [ -z "$KEY" ]; then
   if [ "${KEYLESS_OK:-}" = 1 ]; then echo "check-no-key: no key available; structural checks only"; exit $fail; fi
   echo "check-no-key: key not available, cannot check" >&2; exit 1
 fi
+# The key goes to grep through a private file, never on a command line (where other processes could read it).
+umask 077
+pat=$(mktemp "${TMPDIR:-/tmp}/cnk.XXXXXX"); trap 'rm -f "$pat"' EXIT
+printf '%s\n' "$KEY" > "$pat"; unset KEY
 files=$( { printf '%s\n' "$listed"; find spike recorder replay-raw state runs fixtures config web/dist worker/dist worker/.wrangler -type f 2>/dev/null || true; } | sort -u )
-hits=$(printf '%s\n' "$files" | while read -r f; do [ -f "$f" ] && grep -lF -- "$KEY" "$f" 2>/dev/null || true; done)
-unset KEY
-if [ -n "$hits" ]; then echo "KEY FOUND in:"; echo "$hits"; exit 1; fi
+hits=$(printf '%s\n' "$files" | while read -r f; do [ -f "$f" ] && grep -lF -f "$pat" -- "$f" 2>/dev/null || true; done)
+# Every commit on every branch: a key that was committed and later removed is still a leak once pushed.
+hist=""
+if git rev-parse --verify -q HEAD >/dev/null 2>&1; then
+  hist=$(git rev-list --all | xargs -r git grep -lF -f "$pat" 2>/dev/null || true)
+fi
+if [ -n "$hits" ]; then echo "KEY FOUND in:"; echo "$hits"; fail=1; fi
+if [ -n "$hist" ]; then echo "KEY FOUND in git history (commit:path):"; echo "$hist"; fail=1; fi
 [ $fail = 0 ] && echo "check-no-key: clean" || exit 1

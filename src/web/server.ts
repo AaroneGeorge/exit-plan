@@ -6,7 +6,7 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { extname, join, normalize } from 'node:path';
 import { timingSafeEqual as tse } from 'node:crypto';
 import { handleApi, type Platform } from './api.ts';
-import { MemoryLimiter, SITE_DAILY_CAP } from './limits.ts';
+import { MemoryLimiter, SITE_DAILY_CAP, ipKey } from './limits.ts';
 import { buildReplayData } from './replay-data.ts';
 import { fileCounter } from '../lib/budget.ts';
 import { hasCgKey } from '../lib/cg.ts';
@@ -25,7 +25,7 @@ const cache = new Map<string, { v: unknown; exp: number }>();
 const platform: Platform = {
   keyless: !hasCgKey(),
   async admit(ip, kind, cg) {
-    const l = limiter.hit(ip, kind);
+    const l = limiter.hit(ipKey(ip), kind);
     if (!l.ok) return { ok: false, code: 'limit', message: l.message, retry_after_s: l.retry_after_s };
     if (cg > 0 && counter.used() + cg > budget) return { ok: false, code: 'budget', message: `Today's CoinGecko budget on this server is used up (${counter.used()} of ${budget}).` };
     return { ok: true, counter, done: async () => {} };

@@ -9,8 +9,8 @@ vi.mock('../src/lib/envelope.ts', async (orig) => ({
 }));
 
 const { lookupWallet } = await import('../src/web/lookup.ts');
-const { handleApi } = await import('../src/web/api.ts');
-const { MemoryLimiter, IP_LIMITS } = await import('../src/web/limits.ts');
+const { handleApi, bagKey, freshBalance, PUSH_MAX_RECEIPTS } = await import('../src/web/api.ts');
+const { MemoryLimiter, IP_LIMITS, ipKey } = await import('../src/web/limits.ts');
 const { canonicalJson, sha256HexWeb } = await import('../src/lib/canonical.ts');
 const { receiptHash } = await import('../src/engine/store.ts');
 type Platform = import('../src/web/api.ts').Platform;
@@ -123,4 +123,57 @@ describe('receipt hash in the browser', () => {
       expect(await sha256HexWeb(canonicalJson(r))).toBe(h);
     }
   }, 60_000);
+});
+
+describe('abuse limits', () => {
+  it('keys IPv6 visitors by their /64, IPv4 by the whole address', () => {
+    expect(ipKey('2001:db8:aa:bb:1:2:3:4')).toBe('2001:db8:aa:bb::/64');
+    expect(ipKey('2001:db8:aa:bb::9')).toBe(ipKey('2001:db8:aa:bb:ffff:1:2:3'));
+    expect(ipKey('2001:db8::1')).toBe('2001:db8:0:0::/64');
+    expect(ipKey('2001:db8:aa:bc::1')).not.toBe(ipKey('2001:db8:aa:bb::1'));
+    expect(ipKey('203.0.113.7')).toBe('203.0.113.7');
+    expect(ipKey('::ffff:203.0.113.7')).toBe('203.0.113.7');
+  });
+
+  it('bag details are cached per shown value, so one caller cannot set the ladder for another', () => {
+    const m = 'B7e4nEFFZcPj5i1E3pg8HNfm4LFucAUNVQZ82Yd3tech';
+    expect(bagKey(m, '100', 5219.286547)).toBe(bagKey(m, '100', 5219.29));
+    expect(bagKey(m, '100', 5219.29)).not.toBe(bagKey(m, '100', 1e9));
+  });
+
+  it('refuses a push with too many receipts or too large a body', async () => {
+    const p = platform();
+    const many = Object.fromEntries(Array.from({ length: PUSH_MAX_RECEIPTS + 1 }, (_, i) => [i.toString(16).padStart(64, '0'), { i }]));
+    const push = (body: string) => call(p, '/api/agent/push', { method: 'POST', headers: { authorization: 'Bearer secret-token' }, body });
+    expect((await push(JSON.stringify({ feed: {}, receipts: many }))).status).toBe(413);
+    expect((await push(JSON.stringify({ feed: {}, pad: 'x'.repeat(1_000_001) }))).status).toBe(413);
+  });
+
+  it('says the request ran out of its own calls, not that the day is used up', async () => {
+    queue.push({ ok: false, error: { kind: 'budget', message: 'spent' } });
+    const p = platform({ admit: async () => ({ ok: true, counter: { take() {}, used: () => 12, byTag: () => ({}) }, done: async () => {} }) as never });
+    const r = await call(p, `/api/wallet/${MER_WALLET}`);
+    const body = await r.json() as any;
+    expect(r.status).toBe(503);
+    expect(body.error).toMatch(/one request may make/);
+    expect(body.error).not.toMatch(/daily/);
+  });
+});
+
+describe('check reuses the wallet lookup', () => {
+  const meta = (as_of: string) => ({ source: 'coingecko' as const, endpoint: 'GET /onchain/wallets/{address}/balances', request: '/x', fetched_at: as_of, as_of, body_sha256: 'a'.repeat(64), status: 200 });
+  const result = (as_of: string) => ({ wallet: MER_WALLET, fetched_at: as_of, balances_meta: meta(as_of), pnl_pages: 0,
+    rest: { not_analysed: 0, no_price: 0, excluded_stables: 0, sentence: '' },
+    rows: [{ mint: 'B7e4nEFFZcPj5i1E3pg8HNfm4LFucAUNVQZ82Yd3tech', balance_raw: '100', decimals: 9 }] });
+  it('uses balances read under a minute ago, with their provenance', async () => {
+    const now = new Date().toISOString();
+    const b = await freshBalance(platform({}, { [`wallet:${MER_WALLET}`]: result(now) }), MER_WALLET, 'B7e4nEFFZcPj5i1E3pg8HNfm4LFucAUNVQZ82Yd3tech');
+    expect(b).toMatchObject({ amount_raw: '100', decimals: 9, meta: { body_sha256: 'a'.repeat(64) } });
+  });
+  it('fetches again when they are older, or the mint is not in the lookup', async () => {
+    const old = new Date(Date.now() - 120_000).toISOString();
+    expect(await freshBalance(platform({}, { [`wallet:${MER_WALLET}`]: result(old) }), MER_WALLET, 'B7e4nEFFZcPj5i1E3pg8HNfm4LFucAUNVQZ82Yd3tech')).toBeUndefined();
+    const now = new Date().toISOString();
+    expect(await freshBalance(platform({}, { [`wallet:${MER_WALLET}`]: result(now) }), MER_WALLET, LINDY_WALLET)).toBeUndefined();
+  });
 });

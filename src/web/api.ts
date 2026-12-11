@@ -5,7 +5,7 @@
 import type { CallCounter } from '../lib/budget.ts';
 import { lookupWallet, LookupError, ADDRESS_RE } from './lookup.ts';
 import { quoteWhole, lpStatus, sliceLadder, sellLink, pinPool } from './bag.ts';
-import { checkBag } from './check.ts';
+import { checkBag, type CachedBalance } from './check.ts';
 import { EXAMPLES, isExample } from './examples.ts';
 import type { AgentFeed, ApiError, BagResult, CheckResult, QuoteResult, SiteStatus, WalletResult } from './types.ts';
 import type { Receipt } from '../types.ts';
@@ -13,8 +13,18 @@ import { canonicalJson, sha256HexWeb } from '../lib/canonical.ts';
 
 export type Kind = 'wallet' | 'quote' | 'bag' | 'check';
 
-/** CoinGecko calls reserved per request kind: worst case including two retries; unused calls are given back. */
-export const CG_RESERVE: Record<Kind, number> = { wallet: 6, quote: 0, bag: 4, check: 6 };
+/**
+ * CoinGecko calls reserved per request kind, the true worst case with every call retried twice; unused calls are given
+ * back. Wallet: balances + 3 PnL pages. Bag: token pools + liquidity events. Check: pools + liquidity events + balances.
+ */
+export const CG_RESERVE: Record<Kind, number> = { wallet: 12, quote: 0, bag: 6, check: 9 };
+/** Most receipts one agent push may carry, and the largest body accepted. */
+export const PUSH_MAX_RECEIPTS = 50;
+export const PUSH_MAX_BYTES = 1_000_000;
+/** The bag-details cache key includes the shown value the ladder is measured against, so one caller cannot set it for another. */
+export const bagKey = (mint: string, balance_raw: string, shown_usd: number) => `bag:${mint}:${balance_raw}:${shown_usd.toFixed(2)}`;
+/** How fresh a wallet lookup's balances must be for a check to reuse them instead of calling CoinGecko again. */
+const REUSE_BALANCE_S = 60;
 
 export type Admission =
   | { ok: true; counter: CallCounter; done: () => Promise<void> }
@@ -72,7 +82,7 @@ export async function handleApi(req: Request, p: Platform, ip: string): Promise<
       if (!ADDRESS_RE.test(wallet)) return fail('bad_request', 'That is not a Solana wallet address (base58, 32 to 44 characters).', 400);
       if (isExample(wallet)) {
         const ex = await storedExample(p, wallet);
-        if (ex) return json({ ...ex, stored: { reason: 'example', message: 'Stored example, refreshed by the server every 20 minutes.' } } satisfies WalletResult);
+        if (ex) return json({ ...ex, stored: { reason: 'example', message: 'Stored example, refreshed by the server at least every 40 minutes.' } } satisfies WalletResult);
       }
       const hit = await p.cacheGet<WalletResult>(`wallet:${wallet}`);
       if (hit) return json(hit);
@@ -84,7 +94,10 @@ export async function handleApi(req: Request, p: Platform, ip: string): Promise<
         await p.cachePut(`wallet:${wallet}`, r, TTL.wallet);
         return json(r);
       } catch (e) {
-        if (e instanceof LookupError && e.code === 'budget') return fallback(p, 'budget', 'The site\'s daily CoinGecko budget is used up.');
+        if (e instanceof LookupError && e.code === 'budget') {
+          // Admission succeeded, so the day's cap was fine: this one request used every call it may make (retries included).
+          return fail('upstream', `This lookup needed more than the ${CG_RESERVE.wallet} CoinGecko calls one request may make (CoinGecko kept failing and retries ran out). Try again in a minute.`, 503, 60);
+        }
         throw e;
       } finally { await a.done(); }
     }
@@ -112,7 +125,7 @@ export async function handleApi(req: Request, p: Platform, ip: string): Promise<
       if (!ADDRESS_RE.test(mint) || !RAW_RE.test(balance) || balance === '0' || !(shown > 0) || !Number.isFinite(shown)) {
         return fail('bad_request', 'mint, balance_raw and shown_usd are required', 400);
       }
-      const key = `bag:${mint}:${balance}`;
+      const key = bagKey(mint, balance, shown);
       const hit = await p.cacheGet<BagResult>(key);
       if (hit) return json(hit);
       if (p.keyless) return fail('keyless', 'No CoinGecko key on this server.', 503);
@@ -138,7 +151,7 @@ export async function handleApi(req: Request, p: Platform, ip: string): Promise<
       const a = await p.admit(ip, 'check', CG_RESERVE.check);
       if (!a.ok) return fail(a.code, a.message, 429, a.retry_after_s);
       try {
-        const r = await checkBag({ wallet, mint, pool, counter: a.counter });
+        const r = await checkBag({ wallet, mint, pool, counter: a.counter, cached: await freshBalance(p, wallet, mint) });
         await p.cachePut(key, r, TTL.check);
         return json(r);
       } finally { await a.done(); }
@@ -159,9 +172,13 @@ export async function handleApi(req: Request, p: Platform, ip: string): Promise<
     if (req.method === 'POST' && path === '/api/agent/push') {
       const auth = req.headers.get('authorization') ?? '';
       if (!p.pushToken || !auth.startsWith('Bearer ') || !(await p.timingSafeEqual(auth.slice(7), p.pushToken))) return fail('bad_request', 'not allowed', 403);
+      if (Number(req.headers.get('content-length') ?? 0) > PUSH_MAX_BYTES) return fail('bad_request', `body over ${PUSH_MAX_BYTES} bytes`, 413);
+      const text = await req.text();
+      if (text.length > PUSH_MAX_BYTES) return fail('bad_request', `body over ${PUSH_MAX_BYTES} bytes`, 413);
       let body: { feed?: AgentFeed; receipts?: Record<string, Receipt> };
-      try { body = await req.json() as typeof body; } catch { return fail('bad_request', 'JSON body expected', 400); }
+      try { body = JSON.parse(text) as typeof body; } catch { return fail('bad_request', 'JSON body expected', 400); }
       if (!body || typeof body !== 'object' || !body.feed || typeof body.feed !== 'object') return fail('bad_request', 'feed expected', 400);
+      if (Object.keys(body.receipts ?? {}).length > PUSH_MAX_RECEIPTS) return fail('bad_request', `at most ${PUSH_MAX_RECEIPTS} receipts per push`, 413);
       // A receipt is stored only under its own hash, so the receipt page's check means what it says.
       let stored = 0;
       for (const [h, r] of Object.entries(body.receipts ?? {})) {
@@ -187,8 +204,18 @@ export async function bagDetails(mint: string, balance_raw: string, shown_usd: n
 }
 
 /** Refreshes the stored example wallets (cron on the Worker, a timer on the Node server). */
-export async function refreshExamples(p: Platform, counterFor: (n: number) => Promise<{ counter: CallCounter; done: () => Promise<void> } | null>) {
-  for (const e of EXAMPLES) {
+/** The wallet lookup's balance for this mint, if that lookup ran under a minute ago (cached per wallet for 60 s). */
+export async function freshBalance(p: Platform, wallet: string, mint: string): Promise<CachedBalance | undefined> {
+  const w = await p.cacheGet<WalletResult>(`wallet:${wallet}`) ?? (isExample(wallet) ? await storedExample(p, wallet) : null);
+  const row = w?.rows.find(r => r.mint === mint);
+  if (!w?.balances_meta || !row || (Date.now() - Date.parse(w.balances_meta.as_of)) / 1000 > REUSE_BALANCE_S) return undefined;
+  return { amount_raw: row.balance_raw, decimals: row.decimals, meta: w.balances_meta };
+}
+
+/** Refreshes the stored example wallets; `only` picks some of them (the Worker's cron does one per run, alternating). */
+export async function refreshExamples(p: Platform, counterFor: (n: number) => Promise<{ counter: CallCounter; done: () => Promise<void> } | null>,
+  only: readonly { wallet: string }[] = EXAMPLES) {
+  for (const e of only) {
     const c = await counterFor(CG_RESERVE.wallet + CG_RESERVE.bag);
     if (!c) return;
     try {
@@ -201,7 +228,7 @@ export async function refreshExamples(p: Platform, counterFor: (n: number) => Pr
       }
       // The first row's expand data too, so the example opens without waiting.
       const top = r.rows[0];
-      if (top) await p.cachePut(`bag:${top.mint}:${top.balance_raw}`, await bagDetails(top.mint, top.balance_raw, top.shown_usd, c.counter, quotes[top.mint]), 25 * 60);
+      if (top) await p.cachePut(bagKey(top.mint, top.balance_raw, top.shown_usd), await bagDetails(top.mint, top.balance_raw, top.shown_usd, c.counter, quotes[top.mint]), 25 * 60);
       await p.cachePut(`example:${e.wallet}`, { ...r, quotes } satisfies WalletResult, 0);
       console.log(JSON.stringify({ message: 'example refreshed', wallet: e.wallet, rows: r.rows.length }));
     } catch (err) {
