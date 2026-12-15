@@ -131,6 +131,13 @@ also fails if that secret's value appears in any tracked file, local data or the
 would sell 1% or more under the CoinGecko price, so a step fires on ordinary data and the devnet path can be seen.
 The wallet needs devnet SOL first (https://faucet.solana.com; the RPC airdrop on api.devnet.solana.com is closed).
 
+**Recorded run (15 Dec 2026, 20:11 UTC):** the gap-sell rule fired on live data (the armed LINDY amount would sell
+22.24% under the CoinGecko price), receipt `cc12a5efb53977cbfa72b6e96a972c137bfd960dedb8952806c3d62141e20059`, devnet
+transaction
+[`4c2HPKGc…PnxJwZG6`](https://explorer.solana.com/tx/4c2HPKGc1pgFj6cNKT3LwfzcXXCmLSGZpbEdMBJhfq56wrbAnMrp9MQo4pvE7hofhUrYzkLnKEviFBbFPnxJwZG6?cluster=devnet)
+(slot 533458028), memo:
+`exit-plan v1 step=devnet-demo:gap-sell:1 receipt=cc12a5efb53977cbfa72b6e96a972c137bfd960dedb8952806c3d62141e20059 sell=2061462.642916 min_usdc=270.751732`.
+
 ## How this differs from Mayday and mark-to-exit
 
 Mayday (mekleo2/Mayday) is a non-custodial auto-exit: a scoped SPL approval for the full balance, armed by a Blink,
