@@ -40,7 +40,7 @@ export interface RuleState {
 export interface LedgerState { rules: Map<string, RuleState>; paused: string | null; nextTick: number }
 
 /** A step in one of these states finished; any other last state pauses the plan (see loadState and Engine.tick). */
-export const DONE_STATES: StepLine['state'][] = ['CONFIRMED', 'SIMULATED', 'PAPER'];
+export const DONE_STATES: StepLine['state'][] = ['CONFIRMED', 'SIMULATED', 'PAPER', 'DEVNET'];
 const DONE = DONE_STATES;
 
 export function loadState(run: RunStore): LedgerState {

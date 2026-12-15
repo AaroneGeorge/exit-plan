@@ -1,5 +1,5 @@
 // Append-only JSONL step ledger, tick log and receipts (spec 5d, 5e, 7). One folder per plan and mode:
-//   runs/<mode>/<plan>/steps.jsonl   PLANNED -> SENT -> CONFIRMED | EXPIRED | FAILED (live); SIMULATED (dry-run); PAPER (replay)
+//   runs/<mode>/<plan>/steps.jsonl   PLANNED -> SENT -> CONFIRMED | EXPIRED | FAILED (live); SIMULATED (dry-run); PAPER (replay); DEVNET (devnet memo, no sale)
 //   runs/<mode>/<plan>/ticks.jsonl   one line per tick
 //   runs/<mode>/<plan>/receipts/<sha256>.json
 // Rule state (steps used, amount sold, events consumed, last action) is rebuilt from these files on start (store.ts).

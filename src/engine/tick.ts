@@ -17,7 +17,7 @@ export interface StepOrder {
   oldest_as_of: string;
 }
 export interface Executor {
-  readonly kind: 'dry-run' | 'paper' | 'live';
+  readonly kind: 'dry-run' | 'paper' | 'devnet' | 'live';
   execute(o: StepOrder): Promise<{ state: StepState; note: string; signature?: string }>;
 }
 

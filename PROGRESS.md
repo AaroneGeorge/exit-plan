@@ -59,3 +59,11 @@
   evaluated 4 times, not fired. The 15% MER figure is dated (spike run, 10:11-10:25 UTC). Replay reserve note now says
   token amounts unchanged, USD value at 11 Dec prices (replay receipt hashes changed; first LP-pull receipt c0cfad41).
   77 tests pass. CoinGecko calls today by this work: about 60.
+- 2026-12-15 20:15 UTC: devnet executor (`src/engine/devnet.ts`, `--devnet` on dry-run/run, `npm run devnet`): after the
+  pre-send check it sends one Solana devnet transaction with an SPL Memo (step id, receipt hash, sell amount, USDC
+  minimum) and records the step as DEVNET; refuses unless the RPC genesis hash is devnet's and the wallet can pay fees.
+  No swap, no mainnet sending. Wallet secret from EXITPLAN_DEVNET_KEY via bin/devnet-env.sh; check-no-key.sh now
+  also scans for that secret. Example plan examples/devnet-demo-plan.json fired on live data (exit gap 22.23%, receipt
+  eaaaa8f7) and was refused for an unfunded wallet; the RPC airdrop on api.devnet.solana.com is closed (410), so the
+  hot wallet needs devnet SOL from faucet.solana.com before a real devnet signature exists. 84 tests pass. CoinGecko
+  calls by this work: 1.

@@ -62,6 +62,18 @@ describe('key-leak check', () => {
     expect(r.stdout + r.stderr).not.toContain(FAKE);
   });
 
+  it('finds the devnet wallet secret in a tracked file and a tracked assignment of it, without printing it', () => {
+    const SECRET = '4'.repeat(40) + 'fakeDevnetSecret';
+    const dir = tree({ 'src/b.ts': `const s = "${SECRET}";\n`, 'bin/x.sh': `export EXITPLAN_DEVNET_KEY=${SECRET}\n` });
+    const r = run(dir, { KEYLESS_OK: '1', EXITPLAN_DEVNET_KEY: SECRET });
+    rmSync(dir, { recursive: true, force: true });
+    expect(r.status).toBe(1);
+    expect(r.stdout).toContain('DEVNET WALLET SECRET FOUND');
+    expect(r.stdout).toContain('src/b.ts');
+    expect(r.stdout).toContain('assigns the devnet wallet secret');
+    expect(r.stdout + r.stderr).not.toContain(SECRET);
+  });
+
   it('passes on this repository (full check when a key is available here, structural checks otherwise)', () => {
     const root = new URL('..', import.meta.url).pathname;
     const r = spawnSync('bash', [SCRIPT], { env: { ...process.env, ROOT: root, KEYLESS_OK: '1' }, encoding: 'utf8' });

@@ -17,6 +17,7 @@
     "make-plan": "bin/cg-env.sh node src/cli.ts make-plan",
     "dry-run": "bin/cg-env.sh node src/cli.ts dry-run",
     "agent:dry-run": "bin/cg-env.sh node src/cli.ts run",
+    "devnet": "bin/devnet-env.sh bin/cg-env.sh node src/cli.ts dry-run --devnet",
     "replay": "node src/cli.ts replay && npm run -s build:web && node src/web/server.ts",
     "summary": "node src/cli.ts summary",
     "backfill": "bin/cg-env.sh node src/replay/backfill.ts",
@@ -29,12 +30,14 @@
     "deploy": "npm run -s build:web && scripts/check-no-key.sh && cd worker && npx wrangler deploy"
   },
   "dependencies": {
+    "@solana/web3.js": "1.99.0",
+    "bs58": "6.0.0",
     "zod": "^3.25.76"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",
     "typescript": "^5.9.3",
-    "vitest": "^3.2.7",
-    "vite": "^7.3.8"
+    "vite": "^7.3.8",
+    "vitest": "^3.2.7"
   }
 }

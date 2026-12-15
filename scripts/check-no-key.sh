@@ -5,6 +5,9 @@
 #  2. With the key (CG_KEY, CG_API_KEY, .env, or this server's secret store): its value must not appear in any tracked or
 #     staged file, the built page, the Worker bundle, local data (recorder, replay-raw, state, runs, fixtures, config),
 #     or any commit in the git history.
+#  3. The devnet hot-wallet secret (EXITPLAN_DEVNET_KEY, or this server's secret store): no tracked file may assign it, and
+#     when it is available its value must not appear in any tracked, staged or local data file or in the git history.
+#     Skipped quietly when the secret is not available (judges do not have it).
 # Prints only file names, never the key.
 #   scripts/check-no-key.sh            fails if the key is not available
 #   KEYLESS_OK=1 scripts/check-no-key.sh   runs part 1 only when no key is available (judges without a key)
@@ -21,6 +24,24 @@ fi
 listed=$( { git ls-files 2>/dev/null; git diff --cached --name-only 2>/dev/null; } | sort -u)
 assign=$(printf '%s\n' "$listed" | while read -r f; do [ -f "$f" ] && grep -lE '^(export )?(CG_API_KEY|CG_KEY|COINGECKO_API_KEY)=["'"'"']?[^"'"'"'$ ]' "$f" 2>/dev/null || true; done | grep -v '^\.env\.example$' || true)
 if [ -n "$assign" ]; then echo "A tracked file assigns a CoinGecko key:"; echo "$assign"; fail=1; fi
+
+# ---- part 3: the devnet hot-wallet secret
+dassign=$(printf '%s\n' "$listed" | while read -r f; do [ -f "$f" ] && grep -lE '^(export )?EXITPLAN_DEVNET_KEY=["'"'"']?[1-9A-HJ-NP-Za-km-z]' "$f" 2>/dev/null || true; done)
+if [ -n "$dassign" ]; then echo "A tracked file assigns the devnet wallet secret:"; echo "$dassign"; fail=1; fi
+DKEY="${EXITPLAN_DEVNET_KEY:-}"
+if [ -z "$DKEY" ] && [ -z "${ROOT:-}" ] && command -v lechu-secret >/dev/null 2>&1; then DKEY="$(lechu-secret show longtail EXECUTOR_KEY 2>/dev/null || true)"; fi
+if [ -n "$DKEY" ]; then
+  umask 077
+  dpat=$(mktemp "${TMPDIR:-/tmp}/cnk.XXXXXX")
+  printf '%s\n' "$DKEY" > "$dpat"; unset DKEY
+  dfiles=$( { printf '%s\n' "$listed"; find spike recorder replay-raw state runs fixtures config web/dist worker/dist worker/.wrangler -type f 2>/dev/null || true; } | sort -u )
+  dhits=$(printf '%s\n' "$dfiles" | while read -r f; do [ -f "$f" ] && grep -lF -f "$dpat" -- "$f" 2>/dev/null || true; done)
+  dhist=""
+  if git rev-parse --verify -q HEAD >/dev/null 2>&1; then dhist=$(git rev-list --all | xargs -r git grep -lF -f "$dpat" 2>/dev/null || true); fi
+  rm -f "$dpat"
+  if [ -n "$dhits" ]; then echo "DEVNET WALLET SECRET FOUND in:"; echo "$dhits"; fail=1; fi
+  if [ -n "$dhist" ]; then echo "DEVNET WALLET SECRET FOUND in git history (commit:path):"; echo "$dhist"; fail=1; fi
+fi
 
 # ---- part 2: the key's value
 KEY="${CG_KEY:-${CG_API_KEY:-}}"

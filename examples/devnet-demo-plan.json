@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "name": "devnet-demo",
+  "wallet": "GELC1pQXrrEDvJc9YVcKVQo7LQogCZVCma7oC8rDFghS",
+  "output": "USDC",
+  "bags": [
+    {
+      "mint": "L1NDYkXzdVm5VYNC58SUuZJWKkGfg3RQGaAfxSQQar6",
+      "pool": "pdRbDxjbxCfpdXknK7iSTosB4JgXZyxtyTiPdmFNh1S",
+      "armed_pct": 5,
+      "note": "Devnet demo: a low exit-gap threshold so a sell step fires on today's data and the devnet memo path runs.",
+      "rules": [
+        {
+          "id": "gap-sell",
+          "when": { "type": "exit_gap", "min_gap_pct": 1 },
+          "then": { "sell_pct_of_armed": 10, "max_loss_vs_mark_pct": 50, "max_steps": 1, "cooldown_min": 60 }
+        }
+      ]
+    }
+  ]
+}

@@ -22,7 +22,7 @@ npm run dry-run -- --wallet <address> --mint <mint> # prints "would sell ..." or
 
 `npm run replay` needs no key and no network for the replay itself: it runs the agent over a recorded, real
 CoinGecko capture of a pool on 10 Dec 2026 where a liquidity provider took $38,130 out in one transaction, then
-serves the site with that replay on the agent page. `npm test` runs the unit tests (77), including the key-leak check.
+serves the site with that replay on the agent page. `npm test` runs the unit tests (84), including the key-leak check.
 Node 22.18 or newer is required: the code is TypeScript run directly by Node's type stripping, with no build step
 (`.npmrc` sets `engine-strict`, so `npm ci` stops on an older Node).
 
@@ -93,13 +93,43 @@ plan the affected rule says "unavailable on this key" instead of silently switch
 - **Solana RPC:** the CLI agent reads the wallet's token balance (`getTokenAccountsByOwner`) before every decision.
   The hosted page reads the balance from CoinGecko wallet balances instead, because public Solana RPC endpoints refuse
   requests from Cloudflare (tested: 403 or 429 from four of them); the receipt labels which source was used.
-- **Signing:** not in this build. The agent has its own wallet, `HX9msva8jJaJpgNy1iztP19GNZRB3agzTvevrDsRKrid`,
-  shown on the agent page as "not yet funded". Live selling (signed Jupiter swap, the receipt hash in a memo,
+- **Devnet transactions:** with `--devnet` the agent signs and sends one real Solana **devnet** transaction per sell
+  step that fires, carrying an SPL Memo with the step id and the decision receipt's hash (see "Devnet mode" below). It
+  does not swap and sends nothing to mainnet.
+- **Mainnet signing:** not in this build. The agent has its own wallet, `HX9msva8jJaJpgNy1iztP19GNZRB3agzTvevrDsRKrid`,
+  shown on the agent page as "not yet funded" on mainnet. Live selling (signed Jupiter swap, the receipt hash in a memo,
   settlement read back over RPC) plugs into the same executor interface the dry-run executor uses. Every executor
   runs the same pre-send check first (`preflight` in `src/engine/executors.ts`): it refuses if the decision's oldest
   input is over 90 seconds old at sending time, or if the route rebuilt at sending time guarantees less than the
   receipt's minimum. A step that does not finish (sent without a recorded result, expired, failed, refused, or an
   executor error) pauses the plan at once and after a restart, so no second step is sent until a person looks.
+
+### Devnet mode
+
+```
+npm run devnet -- --plan examples/devnet-demo-plan.json   # or: --wallet <address> --mint <mint>; add --ticks N
+```
+
+What it does: the decision is exactly the dry-run's (live mainnet CoinGecko pool data, Jupiter quotes and the wallet
+balance, the same gate, sizing and receipt). When a sell step fires, the devnet executor runs the same pre-send check,
+then sends one transaction on Solana devnet from the agent's hot wallet with an SPL Memo
+(`MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr`) such as
+`exit-plan v1 step=devnet-demo:gap-sell:1 receipt=<64-hex receipt hash> sell=<tokens> min_usdc=<USDC minimum>`, waits
+for confirmation, and records the step as `DEVNET` with the signature and an explorer link
+(`https://explorer.solana.com/tx/<signature>?cluster=devnet`). Anyone can check that the memo's receipt hash matches
+the receipt file the agent wrote.
+
+What it does not do: it sells no tokens (Jupiter has no devnet, so there is no swap), and it never sends to mainnet:
+before sending it reads the RPC's genesis hash and refuses unless it is devnet's
+(`EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG`). It also refuses when the wallet holds under 0.0001 devnet SOL.
+Mainnet selling is not in this build.
+
+The wallet secret is read at runtime from `EXITPLAN_DEVNET_KEY` (base58), which `bin/devnet-env.sh` fills from the
+server's secret store; the CLI removes it from its environment as soon as it is read, and `scripts/check-no-key.sh`
+also fails if that secret's value appears in any tracked file, local data or the git history. Runs go to
+`runs/devnet/`. `examples/devnet-demo-plan.json` is the example LINDY wallet with one rule, a sell when the armed 5%
+would sell 1% or more under the CoinGecko price, so a step fires on ordinary data and the devnet path can be seen.
+The wallet needs devnet SOL first (https://faucet.solana.com; the RPC airdrop on api.devnet.solana.com is closed).
 
 ## How this differs from Mayday and mark-to-exit
 
@@ -200,8 +230,9 @@ hash, at most 50 receipts per push and 1 MB per body.
 
 ## New work
 
-All code here was written during the event, 10 to 13 December 2026: the day-0 spike and pool recorder (10-11 Dec),
-the engine, receipts and keyless replay (11 Dec), the site, the Worker and this README (11-13 Dec). The recorded
+All code here was written during the event, 10 to 15 December 2026: the day-0 spike and pool recorder (10-11 Dec),
+the engine, receipts and keyless replay (11 Dec), the site, the Worker and this README (11-13 Dec), and the devnet
+executor (15 Dec). The recorded
 fixture is a real capture from 10-11 Dec 2026 with CoinGecko attribution.
 
 Data provided by [CoinGecko](https://www.coingecko.com). Sell quotes by Jupiter. Not financial advice.
